@@ -87,11 +87,19 @@ O mestre de campanha não ganha privilégios de administrador da plataforma. A I
 - Recuperação de senha em página pública própria; alteração em sessão ativa exige senha atual.
 - Segredos de campanhas e canais privados recebem políticas específicas antes de entrar em uso.
 
-## 6. Estratégia de IA — fases futuras
+## 6. Eldoria AI Engine — adendo oficial, fases futuras
 
-Uma interface de provedores no servidor, usando o serviço de IA da Lovable e adaptadores compatíveis conforme necessário. Modelos configuráveis por finalidade, com contexto estruturado, resumo de memória, orçamento de tokens, limites por usuário/campanha, timeout e respostas alternativas.
+**Diagnóstico:** a aplicação ainda é o modelo inicial, sem chamadas ou integrações de IA. Lovable AI estava previsto apenas nesta seção do plano; essa previsão foi substituída. O adendo prevalece: nenhuma inferência pelo Lovable AI Gateway, nenhum consumo de créditos de IA Lovable e nenhum provedor pago obrigatório ou fallback pago automático. Lovable Cloud permanece destinado a acesso e persistência, não a inferência.
 
-A saída será tratada como **proposta não confiável**: validar esquema, alvo, autorização e regras antes de executar. Movimento, turnos, dano, inventário e transações não dependerão de IA. Registrar custos e contexto essencial sem armazenar conversas infinitas. A Fase 01 não fará chamadas de IA.
+**Proposta:** Eldoria AI Engine com contrato único, adaptadores independentes NVIDIA NIM e Ollama e configuração centralizada no servidor. NPCs, monstros, mestres e campanhas usam esse contrato, sem depender do fornecedor. Gerenciadores de modelos, contexto, memória, limites, concorrência, timeout e disponibilidade; configuração de modelo, temperatura e saída por finalidade.
+
+**Fallback:** principal gratuito autorizado → secundário gratuito previamente configurado e autorizado → comportamento determinístico. Nenhuma contratação, troca para endpoint pago ou aumento pago de cota automático. NIM depende das condições e cotas vigentes, que serão verificadas antes da ativação; não há garantia de gratuidade permanente. Ollama pode não cobrar por chamada, mas infraestrutura própria tem custos operacionais.
+
+**Conectividade e segurança:** o servidor publicado não acessa o `localhost` do computador do administrador. Ollama precisa de endereço acessível pelo servidor, com HTTPS e autenticação. Endpoints configuráveis exigem validação e proteção contra acesso indevido à rede; credenciais e endereços internos ficam fora das respostas aos jogadores. Limites persistentes por usuário/campanha e concorrência compartilhada, não apenas contadores em memória. Respostas são propostas não confiáveis: validar esquema, autorização e regras; nenhuma alteração mecânica ou fato oficial sem validação.
+
+**Administração futura:** “Gerenciamento de IA”, restrito a administradores, com ativação, prioridade, endpoints, modelos, limites, conexão real, disponibilidade, latência e consumo. Segredos só podem ser informados ou substituídos, nunca revelados integralmente. Qualquer serviço potencialmente pago exige autorização explícita e configuração administrativa específica.
+
+**Documentação:** `docs/AI_ENGINE.md`, `docs/AI_PROVIDERS.md`, `docs/AI_SECURITY.md` e `.env.example` sem credenciais; explicar NIM, Ollama local/produção e testes. Integrações só serão declaradas funcionais após verificar conexão, autenticação, resposta e falhas reais. A Fase 01 documenta a arquitetura, mas não implementa ou chama provedores; integração funcional de NIM e Ollama é prioridade na fase de IA autorizada.
 
 ## 7. Roadmap e critérios de saída
 
@@ -103,7 +111,7 @@ A saída será tratada como **proposta não confiável**: validar esquema, alvo,
 | 04 — RPG e combate | Regras, atributos, habilidades e turnos | Uma ação válida por turno, sem duplicação concorrente |
 | 05 — Campanhas | Sessões, isolamento e regras versionadas | Campanha independente não modifica mundo oficial |
 | 06 — Mestre humano | Cenas, encontros, decisões e notas | Apenas mestre autorizado acessa ações e segredos |
-| 07 — IA | Mestres, NPCs, criaturas e memória | Continuidade e limites; nenhuma ação fora das regras |
+| 07 — IA | Eldoria AI Engine, NIM, Ollama, mestres, NPCs e memória | Provedores testados; fallback determinístico; nenhum uso de IA Lovable ou cobrança automática |
 | 08 — Social | Chat, grupos, guildas, convites e comércio | Canais privados e operações autorizadas entre contas |
 | 09 — Economia e conteúdo | Itens, profissões, lojas e missões | Transferências e recompensas atômicas sem duplicação |
 | 10 — Lançamento | Administração, auditoria, carga e revisão | Capacidade medida, recuperação e segurança verificadas |
@@ -115,7 +123,7 @@ Cada fase termina com relatório de arquivos, tabelas, operações, testes, limi
 - **Concorrência:** risco de turnos e recompensas duplicados. Usar transações, idempotência e versão; eventos em tempo real notificam resultados, não decidem regras.
 - **Escala:** presença e combate compartilhado podem exigir serviços especializados. Medir antes de separar; manter contratos que permitam essa evolução.
 - **Segurança de campanhas:** risco de segredos vazarem ou mestres alterarem o mundo. Separar escopos e validar propostas de alterações globais.
-- **IA:** custo, latência e inconsistência. Limitar contexto, registrar consumo e manter operações determinísticas.
+- **IA:** cotas gratuitas variáveis, indisponibilidade, latência e conectividade com Ollama. Verificar condições dos provedores, limitar contexto e consumo e manter fallback determinístico; nunca recorrer automaticamente a serviços pagos.
 - **Regras personalizadas:** nunca executar código arbitrário. Iniciar com esquemas declarativos e operadores permitidos.
 - **Backups e implantação:** verificar opções de recuperação, ambientes e limites contratados antes do lançamento; não prometer capacidade ilimitada.
 
@@ -125,11 +133,11 @@ Complexidade geral **muito alta**; é um produto de longo prazo, não uma entreg
 
 Não é possível estimar calendário ou número de jogadores com segurança antes de validar a primeira fase e executar testes de carga. Estimativas serão revisadas por fase com base nos resultados.
 
-Recursos: ativação do Lovable Cloud para acesso e persistência; imagens coerentes de cenário e classes; configuração futura de domínio e envio de e-mails; orçamento de infraestrutura e IA; revisão de segurança, backups e testes de carga antes do lançamento. Nenhuma conta externa de IA é necessária na Fase 01.
+Recursos: Lovable Cloud para acesso e persistência; imagens de cenário e classes; domínio e envio de e-mails futuros; revisão de segurança, backups e carga. Na fase de IA: credencial NVIDIA NIM e validação das cotas vigentes; Ollama com infraestrutura acessível e protegida. Não coletar credenciais agora nem contratar serviços automaticamente. Infraestrutura e desenvolvimento podem ter custos; o adendo elimina a dependência de inferência Lovable, não esses custos. Nenhuma conta externa de IA é necessária na Fase 01.
 
 ## 10. Implementação da Fase 01
 
-1. Documentar arquitetura, regras de segurança e roteiro, preservando o texto mestre como referência de escopo.
+1. Documentar arquitetura, segurança e roteiro, preservando o texto mestre e a precedência do adendo de IA; preparar documentação de configuração e exemplo sem credenciais, sem implementar provedores nesta fase.
 2. Criar identidade visual carvão/bronze/dourado envelhecido, tipografia medieval legível e ilustrações reutilizáveis. Experiência inicial focada em acesso e personagens, não em publicidade.
 3. Ativar Lovable Cloud e configurar acesso por e-mail/senha, Google e Lovable quando disponíveis, sem mudar silenciosamente a confirmação de e-mail.
 4. Criar esquema inicial com políticas, concessões, perfil automático e criação transacional de personagens.
