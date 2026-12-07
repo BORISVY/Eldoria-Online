@@ -24,6 +24,18 @@
 - [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/world/database.ts`.
 - [ ] Rodar o `REVOKE` final de `INSERT/UPDATE/DELETE` em `character_locations` e `character_travel_log`.
 
+## Fase 03 — Comandos
+
+- [x] Parser puro de comandos de texto em pt-BR (`viajar`, `olhar`, `examinar`, `status`, `ajuda`).
+- [x] Regras de autorização (mesmo local, adjacência, nível, existência do alvo).
+- [x] Server function `executeCommand` autenticada; executa apenas se tudo válido.
+- [x] Reuso de `move_character` (validação bancária + histórico transacional).
+- [x] Rota `/commands`, painel de entrada e link na navegação.
+- [x] Testes unitários do parser e das regras de autorização.
+- [ ] Verificar no navegador: comandos válidos executam e inválidos não alteram estado.
+- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/world/database.ts`.
+- [ ] Rodar o `REVOKE` final de `INSERT/UPDATE/DELETE` em `character_locations` e `character_travel_log`.
+
 ## Próxima fase
 
-- [ ] Fase 03 — Comandos: parser, alvos e ações autorizadas; entradas inválidas não alteram estado.
+- [ ] Fase 04 — Interface de texto: painel dedicado, histórico de comandos e sugestão de comandos.
