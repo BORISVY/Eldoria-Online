@@ -1,0 +1,10 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useState, type FormEvent } from 'react';
+import { useIdentity } from '@/features/authentication/auth-context';
+import { GameHeader } from '@/components/game/shell';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
+import { pageHead } from '@/lib/metadata';
+export const Route=createFileRoute('/reset-password')({head:()=>pageHead('Redefinir senha','Defina uma nova senha para a sua conta de Eldoria.'),component:Reset});
+function Reset(){const {recovery,user,ready}=useIdentity();const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');const [done,setDone]=useState(false);async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const f=new FormData(e.currentTarget);const password=String(f.get('password'));if(password!==f.get('confirm')){setMessage('As senhas não coincidem.');return;}setBusy(true);const {error}=await supabase.auth.updateUser({password});setMessage(error?'Não foi possível alterar a senha. Solicite um novo link.':'Senha redefinida.');setDone(!error);setBusy(false);}return <><GameHeader/><main className="content-wrap"><div className="auth-form mx-auto my-12"><h1>Nova senha</h1>{!ready?<p>Verificando o link…</p>:!recovery||!user?<><p className="form-status">Abra o link de recuperação enviado ao seu e-mail.</p><Button asChild variant="link"><Link to="/auth">Voltar ao acesso</Link></Button></>:done?<><p role="status" className="form-status">{message}</p><Button asChild className="mt-6"><Link to="/characters">Meus personagens</Link></Button></>:<form onSubmit={submit} className="mt-6"><label>Nova senha<Input name="password" type="password" minLength={8} required autoComplete="new-password"/></label><label>Confirme a senha<Input name="confirm" type="password" minLength={8} required autoComplete="new-password"/></label>{message&&<p role="status" className="form-status">{message}</p>}<Button disabled={busy}>Salvar nova senha</Button></form>}</div></main></>}
