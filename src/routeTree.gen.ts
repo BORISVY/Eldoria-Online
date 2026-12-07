@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedCharactersRouteImport } from './routes/_authenticated/characters'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedWorldRouteImport } from './routes/_authenticated/world'
 import { Route as AuthenticatedCharacterIdRouteImport } from './routes/_authenticated/character.$id'
 import { Route as AuthenticatedCharactersNewRouteImport } from './routes/_authenticated/characters_.new'
 
@@ -47,6 +48,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWorldRoute = AuthenticatedWorldRouteImport.update({
+  id: '/world',
+  path: '/world',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCharacterIdRoute =
   AuthenticatedCharacterIdRouteImport.update({
     id: '/character/$id',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/characters': typeof AuthenticatedCharactersRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/world': typeof AuthenticatedWorldRoute
   '/character/$id': typeof AuthenticatedCharacterIdRoute
   '/characters/new': typeof AuthenticatedCharactersNewRoute
 }
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/characters': typeof AuthenticatedCharactersRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/world': typeof AuthenticatedWorldRoute
   '/character/$id': typeof AuthenticatedCharacterIdRoute
   '/characters/new': typeof AuthenticatedCharactersNewRoute
 }
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/characters': typeof AuthenticatedCharactersRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/world': typeof AuthenticatedWorldRoute
   '/_authenticated/character/$id': typeof AuthenticatedCharacterIdRoute
   '/_authenticated/characters_/new': typeof AuthenticatedCharactersNewRoute
 }
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/characters'
     | '/profile'
+    | '/world'
     | '/character/$id'
     | '/characters/new'
   fileRoutesByTo: FileRoutesByTo
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/characters'
     | '/profile'
+    | '/world'
     | '/character/$id'
     | '/characters/new'
   id:
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/characters'
     | '/_authenticated/profile'
+    | '/_authenticated/world'
     | '/_authenticated/character/$id'
     | '/_authenticated/characters_/new'
   fileRoutesById: FileRoutesById
@@ -171,6 +183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/world': {
+      id: '/_authenticated/world'
+      path: '/world'
+      fullPath: '/world'
+      preLoaderRoute: typeof AuthenticatedWorldRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/character/$id': {
       id: '/_authenticated/character/$id'
       path: '/character/$id'
@@ -191,6 +210,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCharactersRoute: typeof AuthenticatedCharactersRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedWorldRoute: typeof AuthenticatedWorldRoute
   AuthenticatedCharacterIdRoute: typeof AuthenticatedCharacterIdRoute
   AuthenticatedCharactersNewRoute: typeof AuthenticatedCharactersNewRoute
 }
@@ -198,6 +218,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCharactersRoute: AuthenticatedCharactersRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedWorldRoute: AuthenticatedWorldRoute,
   AuthenticatedCharacterIdRoute: AuthenticatedCharacterIdRoute,
   AuthenticatedCharactersNewRoute: AuthenticatedCharactersNewRoute,
 }

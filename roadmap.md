@@ -2,5 +2,28 @@
 
 - [x] Analisar a especificação mestre e confirmar a necessidade de perfis.
 - [x] Incorporar o adendo oficial de IA à proposta de arquitetura e preparar o plano revisado.
-- [ ] Iniciar somente a Fase 01 — aguardando aprovação do plano.
+- [x] Iniciar somente a Fase 01 — aguardando aprovação do plano.
 - [ ] Implementar e testar provedores externos — aguardando autorização da fase de IA e credenciais/conectividade; nenhuma chamada de IA na Fase 01.
+
+## Fase 01 — Fundação
+
+- [x] Acesso por e-mail/senha, recuperação de senha, Google e Lovable.
+- [x] Perfil automático, personagens com cinco classes e limite transacional de 3.
+- [x] RLS por proprietário e criação de personagem via função no banco.
+- [x] Identidade visual medieval escura e páginas de acesso, personagens e perfil.
+
+## Fase 02 — Mundo
+
+- [x] Modelo de mundo: continentes, regiões, localizações, caminhos e posição do personagem (`docs/sql/0002_eldoria_world.sql`).
+- [x] Movimento validado no banco (propriedade, adjacência, nível mínimo) com histórico transacional.
+- [x] Presença agregada por local, sem expor identidades de outras contas.
+- [x] Mapa visual acessível, painel de exploração e rota `/world`.
+- [x] Testes unitários das regras de rota e da escolha do personagem em foco.
+- [x] Aplicar `docs/sql/0002_eldoria_world.sql` no banco (SQL editor, enquanto o Lovable não gera a migração).
+- [x] Verificar no navegador: viajar, recarregar a página e confirmar a posição persistida.
+- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/world/database.ts`.
+- [ ] Rodar o `REVOKE` final de `INSERT/UPDATE/DELETE` em `character_locations` e `character_travel_log`.
+
+## Próxima fase
+
+- [ ] Fase 03 — Comandos: parser, alvos e ações autorizadas; entradas inválidas não alteram estado.
