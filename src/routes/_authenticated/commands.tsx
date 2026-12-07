@@ -1,15 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { GameHeader, Scene, Footer } from "@/components/game/shell";
 import { Button } from "@/components/ui/button";
 import { charactersQuery } from "@/features/characters/queries";
+import { worldQuery } from "@/features/world/queries";
 import { CommandPanel } from "@/components/game/command-panel";
 import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
 
 export const Route = createFileRoute("/_authenticated/commands")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(charactersQuery),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(charactersQuery),
+      context.queryClient.ensureQueryData(worldQuery),
+    ]),
   head: () =>
     pageHead(
       "Comandos de Eldoria",
@@ -20,8 +25,14 @@ export const Route = createFileRoute("/_authenticated/commands")({
 });
 
 function Commands() {
-  const { data } = useSuspenseQuery(charactersQuery);
-  const [characterId, setCharacterId] = useState<string | null>(data.characters[0]?.id ?? null);
+  const characters = useSuspenseQuery(charactersQuery);
+  const world = useSuspenseQuery(worldQuery);
+  const [characterId, setCharacterId] = useState<string | null>(
+    characters.data.characters[0]?.id ?? null,
+  );
+
+  const character = characters.data.characters.find((c) => c.id === characterId);
+  const position = world.data.positions.find((p) => p.character_id === characterId);
 
   return (
     <>
@@ -36,13 +47,13 @@ function Commands() {
         <section className="content-wrap">
           <div className="section-heading">
             <div>
-              <span className="section-label">World Engine · Fase 03</span>
+              <span className="section-label">World Engine · Fase 04</span>
               <h2>Seu legado por palavras</h2>
               <p>Viaje, examine e consulte seu status usando comandos em português.</p>
             </div>
           </div>
 
-          {data.characters.length === 0 ? (
+          {characters.data.characters.length === 0 ? (
             <div className="empty-state">
               <h2>Nenhum personagem</h2>
               <p>Crie um personagem para começar a usar os comandos.</p>
@@ -54,20 +65,31 @@ function Commands() {
             <>
               <div className="command-picker">
                 <span className="section-label">Personagem</span>
-                {data.characters.map((character) => (
+                {characters.data.characters.map((c) => (
                   <Button
-                    key={character.id}
+                    key={c.id}
                     type="button"
-                    variant={character.id === characterId ? "default" : "outline"}
+                    variant={c.id === characterId ? "default" : "outline"}
                     size="sm"
-                    onClick={() => setCharacterId(character.id)}
+                    onClick={() => setCharacterId(c.id)}
                   >
-                    {character.name} (nível {character.level})
+                    {c.name} (nível {c.level})
                   </Button>
                 ))}
               </div>
 
-              {characterId && <CommandPanel characterId={characterId} />}
+              {characterId && character && position ? (
+                <CommandPanel
+                  characterId={characterId}
+                  locations={world.data.locations.map((l) => ({ id: l.id, name: l.name }))}
+                  routes={world.data.connections}
+                  positions={world.data.positions}
+                />
+              ) : (
+                <p className="form-status">
+                  Esse personagem não tem posição registrada no mundo ainda.
+                </p>
+              )}
             </>
           )}
         </section>

@@ -36,6 +36,18 @@
 - [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/world/database.ts`.
 - [ ] Rodar o `REVOKE` final de `INSERT/UPDATE/DELETE` em `character_locations` e `character_travel_log`.
 
+## Fase 04 — Interface de texto
+
+- [x] Painel dedicado de comandos (`src/components/game/command-panel.tsx`).
+- [x] Histórico de comandos no `localStorage` (`src/features/commands/history.ts`).
+- [x] Sugestões de autocompletar (verbos e locais adjacentes) (`src/features/commands/suggestions.ts`).
+- [x] Rota `/commands` com seletor de personagem e dados do mundo.
+- [x] Integração visual com o mapa (local atual, rotas disponíveis).
+- [x] Testes unitários do histórico e das sugestões.
+- [ ] Verificar no navegador: autocomplete, histórico e execução de comandos.
+- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/world/database.ts`.
+- [ ] Rodar o `REVOKE` final de `INSERT/UPDATE/DELETE` em `character_locations` e `character_travel_log`.
+
 ## Próxima fase
 
-- [ ] Fase 04 — Interface de texto: painel dedicado, histórico de comandos e sugestão de comandos.
+- [ ] Fase 05 — Economia e recursos: moeda, itens, inventário e transações entre personagens.

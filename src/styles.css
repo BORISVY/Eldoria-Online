@@ -250,3 +250,41 @@
 @media (max-width:900px) { .class-grid { gap:10px; } .class-tile { height:300px; } .class-copy { padding:14px 10px!important; } .class-copy h3 { font-size:16px; } .scene h1 { font-size:60px; } .scene-compact h1 {font-size:34px;} .game-header {height:68px;} }
 @media (max-width:600px) { .wordmark {font-size:20px;gap:8px;} .game-header nav {gap:3px;} .game-header {padding:0 5%;} .scene {min-height:360px;} .scene h1 {font-size:48px;} .scene-compact {min-height:225px;} .scene-compact h1 {font-size:29px;} .scene-content {padding:30px 20px 55px;} .class-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;} .class-tile {height:310px;} .class-copy h3 {font-size:20px;} .class-grid .class-tile:last-child {grid-column:1/-1;height:260px;} .class-grid .class-tile:last-child img {object-position:center 30%;} .section-heading {align-items:start;flex-direction:column;gap:12px;} .game-footer {flex-direction:column;font-size:9px;} .form-row {grid-template-columns:1fr;} .character-sheet {grid-template-columns:1fr;gap:24px;} .character-sheet>img {width:100%;height:330px;object-position:center 30%;} }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+
+/* Fase 04 — Interface de texto */
+.command-panel { display:grid; gap:18px; border:1px solid var(--border); border-radius:6px; padding:24px; background:var(--card); }
+.command-header { display:flex; align-items:center; gap:10px; }
+.command-title { font-size:16px; letter-spacing:1px; text-transform:uppercase; color:var(--primary); }
+.command-subtitle { font-size:12px; color:var(--muted-foreground); }
+.command-form { display:flex; gap:10px; align-items:flex-end; position:relative; max-width:520px; }
+.command-suggestions { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:20; border:1px solid var(--border); border-radius:4px; background:var(--card); box-shadow:var(--elevated-shadow); }
+.command-suggestions-label { font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--muted-foreground); padding:8px 12px 4px; border-bottom:1px solid var(--border); }
+.command-suggestions ul { list-style:none; margin:0; padding:0; display:grid; gap:0; }
+.command-suggestion { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; cursor:pointer; border-bottom:1px solid var(--border); font-size:13px; color:var(--foreground); }
+.command-suggestion:last-child { border-bottom:none; }
+.command-suggestion-selected { background:var(--accent); color:var(--accent-foreground); }
+.command-suggestion-text { font-weight:500; }
+.command-suggestion-meta { font-size:11px; color:var(--muted-foreground); }
+.command-result { display:grid; gap:10px; border-top:1px solid var(--border); padding-top:14px; }
+.command-list { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.command-list li { font-size:13px; color:var(--muted-foreground); padding-left:14px; border-left:2px solid var(--border); }
+.command-list dt { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--muted-foreground); margin-top:8px; }
+.command-list dd { font-size:13px; color:var(--foreground); margin:0; }
+.command-history { border-top:1px solid var(--border); padding-top:16px; }
+.command-history-header { display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:var(--muted-foreground); }
+.command-history-title { font-weight:600; color:var(--foreground); }
+.command-history-toggle { font-size:10px; margin-left:auto; }
+.command-history-empty { font-size:12px; color:var(--muted-foreground); padding:8px 0; }
+.command-history-list { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; max-height:240px; overflow-y:auto; }
+.command-history-item { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; border:1px solid var(--border); border-radius:4px; padding:8px 10px; background:var(--background); }
+.command-history-content { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.command-history-command { font-size:12.5px; font-weight:600; color:var(--foreground); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.command-history-kind { font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:var(--primary); }
+.command-history-time { font-size:10px; color:var(--muted-foreground); }
+.command-history-summary { font-size:12px; color:var(--muted-foreground); margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+@media (max-width:600px) {
+  .command-form { flex-direction:column; align-items:stretch; }
+  .command-suggestions { left:0; right:0; width:auto; }
+  .command-history-item { flex-direction:column; gap:6px; align-items:stretch; }
+}
