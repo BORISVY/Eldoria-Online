@@ -68,9 +68,24 @@ ou editar `drizzle/` e `supabase/migrations/` à mão).
 1. O loader carrega `worldQuery` (mesma Query Key usada pela mutação, conforme a convenção do projeto).
 2. O mapa mostra o local atual (`current`), o local em foco (`selected`), as saídas diretas
    (`reachable`) e o resto (`distant`).
-3. O painel lista as saídas com tempo de viagem, nível exigido e o botão **Viajar**.
-4. `moveCharacter` chama `move_character`; a Query é invalidada e o mapa reflete a nova posição.
-5. Os **últimos deslocamentos** registram origem, destino e horário.
+3. Ao focar um local vizinho, o painel oferece **Viajar daqui** com o tempo da rota; se o nível não
+   bastar, o botão fica desabilitado e informa o nível exigido. Locais sem rota direta explicam que é
+   preciso partir de um vizinho.
+4. O painel do local atual lista todas as saídas com tempo de viagem, nível exigido e **Viajar**.
+5. `moveCharacter` chama `move_character`; a Query é invalidada e o mapa reflete a nova posição.
+6. Os **últimos deslocamentos** registram origem, destino e horário.
+
+## Verificação de ponta a ponta
+
+Executada no app local com uma conta de teste confirmada:
+
+- criar personagem → nasce na Praça do Juramento pelo trigger;
+- Praça → Fortaleza → Portão Leste → Acampamento Cinza → Lago Vitrificado, cada viagem persistida;
+- recarregar a página mantém a posição e o histórico;
+- rota bloqueada (Lago → Caverna dos Ecos, nível 2) aparece desabilitada no painel;
+- chamadas diretas à API: destino inexistente, local não adjacente e personagem de outra conta são
+  recusados; `PATCH` em `character_locations` afeta zero linhas (RLS);
+- `world_population()` devolve apenas `location_id` + contagem.
 
 ## Testes
 
@@ -78,6 +93,7 @@ ou editar `drizzle/` e `supabase/migrations/` à mão).
 
 - adjacência simétrica e ordenada por tempo;
 - `connects` nas duas direções e ausência de rota indireta;
+- `findRoute` e `directExit` (formato consumido pelo painel);
 - bloqueio por nível via `canTravel`;
 - distância mínima com e sem rotas liberadas (Dijkstra por minutos);
 - formatação de tempo (minutos, horas e dias);
@@ -88,6 +104,9 @@ ou editar `drizzle/` e `supabase/migrations/` à mão).
 - `travel_minutes` é informativo: ainda não há espera real de viagem (chegada agendada entra quando
   houver tempo de jogo e eventos).
 - A presença é agregada; não há atualização em tempo real nem nomes de outras contas.
+- O SQL foi aplicado manualmente pelo SQL editor; enquanto o Lovable não gerar a migração oficial,
+  o schema não está no versionamento dele. O `REVOKE` final (DML direto nas duas tabelas de posição)
+  também precisa ser executado uma vez.
 - Os tipos gerados em `src/integrations/supabase/types.ts` ainda não incluem as tabelas de mundo.
   Após o Lovable aplicar a migração, regenerar os tipos permite remover o cast de
   `src/features/world/database.ts`.

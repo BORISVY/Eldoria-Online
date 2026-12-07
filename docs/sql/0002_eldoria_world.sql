@@ -95,6 +95,10 @@ CREATE POLICY character_locations_read ON public.character_locations FOR SELECT 
 CREATE POLICY character_travel_log_read ON public.character_travel_log FOR SELECT TO authenticated
   USING (EXISTS (SELECT 1 FROM public.characters c WHERE c.id = character_id AND c.owner_id = auth.uid()));
 
+-- Cinto e suspensório: o Supabase concede escrita por padrão em tabelas de `public`,
+-- então retiramos esse privilégio. Só `move_character` (SECURITY DEFINER) escreve aqui.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.character_locations, public.character_travel_log FROM authenticated, anon;
+
 -- 4. Dados iniciais ----------------------------------------------------------
 
 INSERT INTO public.continents (id, name, description) VALUES

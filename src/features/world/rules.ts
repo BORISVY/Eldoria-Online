@@ -19,9 +19,7 @@ export function oppositeEnd(route: WorldRoute, locationId: string): string {
 }
 
 export function connects(route: WorldRoute, a: string, b: string): boolean {
-  return (
-    (route.from_id === a && route.to_id === b) || (route.from_id === b && route.to_id === a)
-  );
+  return (route.from_id === a && route.to_id === b) || (route.from_id === b && route.to_id === a);
 }
 
 /** Índice de adjacência simétrico: cada aresta aparece nos dois extremos. */
@@ -45,7 +43,9 @@ export function adjacency(routes: WorldRoute[]): Map<string, Exit[]> {
     });
   }
   for (const list of map.values()) {
-    list.sort((a, b) => a.travel_minutes - b.travel_minutes || a.location_id.localeCompare(b.location_id));
+    list.sort(
+      (a, b) => a.travel_minutes - b.travel_minutes || a.location_id.localeCompare(b.location_id),
+    );
   }
   return map;
 }
@@ -56,6 +56,17 @@ export function exitsFrom(routes: WorldRoute[], locationId: string): Exit[] {
 
 export function findRoute(routes: WorldRoute[], from: string, to: string): WorldRoute | undefined {
   return routes.find((route) => connects(route, from, to));
+}
+
+/** Saída direta de `from` para `to`, no formato usado pelo painel de exploração. */
+export function directExit(routes: WorldRoute[], from: string, to: string): Exit | undefined {
+  const route = findRoute(routes, from, to);
+  if (!route) return undefined;
+  return {
+    location_id: to,
+    travel_minutes: route.travel_minutes,
+    requires_level: route.requires_level,
+  };
 }
 
 export function canTravel(route: WorldRoute | undefined, level: number): boolean {
@@ -103,10 +114,10 @@ export function travelTimeLabel(minutes: number): string {
   const hours = Math.floor((minutes % 1440) / 60);
   const rest = minutes % 60;
   const parts: string[] = [];
-  if (days > 0) parts.push(days === 1 ? '1 dia' : `${days} dias`);
+  if (days > 0) parts.push(days === 1 ? "1 dia" : `${days} dias`);
   if (hours > 0) parts.push(`${hours} h`);
   if (rest > 0 && days === 0) parts.push(`${rest} min`);
-  return parts.join(' e ');
+  return parts.join(" e ");
 }
 
 /**

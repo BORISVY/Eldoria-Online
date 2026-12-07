@@ -19,8 +19,10 @@
 - [x] Presença agregada por local, sem expor identidades de outras contas.
 - [x] Mapa visual acessível, painel de exploração e rota `/world`.
 - [x] Testes unitários das regras de rota e da escolha do personagem em foco.
-- [ ] Aplicar `docs/sql/0002_eldoria_world.sql` pelo Lovable e regenerar `src/integrations/supabase/types.ts`.
-- [ ] Verificar no navegador: viajar, recarregar a página e confirmar a posição persistida.
+- [x] Aplicar `docs/sql/0002_eldoria_world.sql` no banco (SQL editor, enquanto o Lovable não gera a migração).
+- [x] Verificar no navegador: viajar, recarregar a página e confirmar a posição persistida.
+- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/world/database.ts`.
+- [ ] Rodar o `REVOKE` final de `INSERT/UPDATE/DELETE` em `character_locations` e `character_travel_log`.
 
 ## Próxima fase
 

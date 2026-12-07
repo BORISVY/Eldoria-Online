@@ -1,8 +1,8 @@
-import { Compass, Footprints, MapPin, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import type { Region, WorldLocation } from '@/features/world/database';
-import { dangerLabels, locationKindLabels } from '@/features/world/schema';
-import { travelTimeLabel, type Exit } from '@/features/world/rules';
+import { Compass, Footprints, MapPin, ShieldAlert, ShieldCheck, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { Region, WorldLocation } from "@/features/world/database";
+import { dangerLabels, locationKindLabels } from "@/features/world/schema";
+import { travelTimeLabel, type Exit } from "@/features/world/rules";
 
 type ExplorationPanelProps = {
   location: WorldLocation | undefined;
@@ -14,6 +14,7 @@ type ExplorationPanelProps = {
   population: number;
   ownHere: string[];
   distanceMinutes: number | null;
+  directRoute: Exit | null;
   busy: boolean;
   message: string;
   onTravel: (locationId: string) => void;
@@ -30,6 +31,7 @@ export function ExplorationPanel({
   population,
   ownHere,
   distanceMinutes,
+  directRoute,
   busy,
   message,
   onTravel,
@@ -50,17 +52,18 @@ export function ExplorationPanel({
     <section className="exploration-panel" aria-live="polite">
       <header>
         <span className="section-label">
-          {region?.name ?? 'Terras de Valtherion'} · {locationKindLabels[location.kind] ?? location.kind}
+          {region?.name ?? "Terras de Valtherion"} ·{" "}
+          {locationKindLabels[location.kind] ?? location.kind}
         </span>
         <h2>{location.name}</h2>
         <p className="exploration-tags">
-          <span data-tone={location.safe ? 'safe' : 'risk'}>
+          <span data-tone={location.safe ? "safe" : "risk"}>
             {location.safe ? <ShieldCheck size={14} /> : <ShieldAlert size={14} />}
-            {location.safe ? 'Território seguro' : `Perigo: ${danger}`}
+            {location.safe ? "Território seguro" : `Perigo: ${danger}`}
           </span>
           <span>
             <Users size={14} />
-            {population === 1 ? '1 aventureiro' : `${population} aventureiros`}
+            {population === 1 ? "1 aventureiro" : `${population} aventureiros`}
           </span>
         </p>
       </header>
@@ -71,21 +74,42 @@ export function ExplorationPanel({
       {ownHere.length > 0 && (
         <p className="exploration-presence">
           <MapPin size={14} />
-          Seus personagens aqui: <strong>{ownHere.join(', ')}</strong>
+          Seus personagens aqui: <strong>{ownHere.join(", ")}</strong>
         </p>
       )}
 
       {focusCharacter && !here && currentLocation && (
-        <p className="exploration-route">
-          <Compass size={14} />
-          {focusCharacter.name} está em <strong>{currentLocation.name}</strong>.
-          {distanceMinutes !== null && distanceMinutes !== undefined && (
-            <span> Rota mais curta: {travelTimeLabel(distanceMinutes)}.</span>
-          )}
-          <Button type="button" variant="link" className="px-1" onClick={onBackToCurrent}>
-            Ver meu local
-          </Button>
-        </p>
+        <div className="exploration-route">
+          <p>
+            <Compass size={14} />
+            {focusCharacter.name} está em <strong>{currentLocation.name}</strong>.
+            {distanceMinutes !== null && distanceMinutes !== undefined && (
+              <span> Rota mais curta: {travelTimeLabel(distanceMinutes)}.</span>
+            )}
+          </p>
+          <div className="exploration-route-actions">
+            {directRoute ? (
+              <Button
+                type="button"
+                size="sm"
+                disabled={busy || focusCharacter.level < directRoute.requires_level}
+                onClick={() => onTravel(location.id)}
+              >
+                <Footprints size={14} />
+                {focusCharacter.level < directRoute.requires_level
+                  ? `Requer nível ${directRoute.requires_level}`
+                  : `Viajar daqui · ${travelTimeLabel(directRoute.travel_minutes)}`}
+              </Button>
+            ) : (
+              <span className="exploration-no-route">
+                Não há caminho direto daqui — escolha um local vizinho do seu personagem.
+              </span>
+            )}
+            <Button type="button" variant="link" className="px-1" onClick={onBackToCurrent}>
+              Ver meu local
+            </Button>
+          </div>
+        </div>
       )}
 
       {focusCharacter ? (
@@ -106,17 +130,17 @@ export function ExplorationPanel({
                       <span className="exit-meta">
                         <Footprints size={12} />
                         {travelTimeLabel(exit.travel_minutes)}
-                        {locked ? ` · nível ${exit.requires_level}` : ''}
+                        {locked ? ` · nível ${exit.requires_level}` : ""}
                       </span>
                     </div>
                     <Button
                       type="button"
                       size="sm"
-                      variant={adjacent ? 'default' : 'outline'}
+                      variant={adjacent ? "default" : "outline"}
                       disabled={busy || !adjacent || locked}
                       onClick={() => onTravel(exit.location_id)}
                     >
-                      {adjacent ? (locked ? 'Bloqueado' : 'Viajar') : 'Rota indireta'}
+                      {adjacent ? (locked ? "Bloqueado" : "Viajar") : "Rota indireta"}
                     </Button>
                   </li>
                 );

@@ -228,8 +228,12 @@
 .exploration-tags span[data-tone=risk] svg { color:var(--destructive); }
 .exploration-description { font-size:13px; line-height:1.8; color:var(--muted-foreground); }
 .exploration-hint { font-size:11px; font-style:italic; color:var(--primary); }
-.exploration-presence,.exploration-route { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px; color:var(--muted-foreground); }
+.exploration-presence { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px; color:var(--muted-foreground); }
 .exploration-presence svg,.exploration-route svg { color:var(--primary); }
+.exploration-route { display:grid; gap:10px; font-size:12px; color:var(--muted-foreground); }
+.exploration-route p { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.exploration-route-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.exploration-no-route { font-size:11px; opacity:.85; }
 .exploration-exits h3 { font-size:12px; letter-spacing:1.4px; text-transform:uppercase; color:var(--primary); margin-bottom:10px; }
 .exploration-exits ul { list-style:none; display:grid; gap:8px; }
 .exploration-exits li { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid var(--border); padding-top:9px; }

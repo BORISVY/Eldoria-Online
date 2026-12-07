@@ -2,11 +2,11 @@
 // `src/integrations/supabase/types.ts` é gerado e não deve ser editado à mão; enquanto o Lovable
 // não regenerar os tipos com as tabelas de mundo, este módulo descreve o schema aplicado por
 // `docs/sql/0002_eldoria_world.sql`.
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type WorldDatabase = {
   __InternalSupabase: {
-    PostgrestVersion: '17.1';
+    PostgrestVersion: "17.1";
   };
   public: {
     Tables: {
@@ -161,7 +161,7 @@ export type WorldDatabase = {
     Functions: {
       move_character: {
         Args: { p_character_id: string; p_location_id: string };
-        Returns: WorldDatabase['public']['Tables']['character_locations']['Row'];
+        Returns: WorldDatabase["public"]["Tables"]["character_locations"]["Row"];
       };
       world_population: {
         Args: Record<string, never>;
@@ -179,12 +179,12 @@ export type WorldDatabase = {
 
 export type WorldClient = SupabaseClient<WorldDatabase>;
 
-export type Continent = WorldDatabase['public']['Tables']['continents']['Row'];
-export type Region = WorldDatabase['public']['Tables']['regions']['Row'];
-export type WorldLocation = WorldDatabase['public']['Tables']['locations']['Row'];
-export type LocationConnection = WorldDatabase['public']['Tables']['location_connections']['Row'];
-export type CharacterLocation = WorldDatabase['public']['Tables']['character_locations']['Row'];
-export type TravelEntry = WorldDatabase['public']['Tables']['character_travel_log']['Row'];
+export type Continent = WorldDatabase["public"]["Tables"]["continents"]["Row"];
+export type Region = WorldDatabase["public"]["Tables"]["regions"]["Row"];
+export type WorldLocation = WorldDatabase["public"]["Tables"]["locations"]["Row"];
+export type LocationConnection = WorldDatabase["public"]["Tables"]["location_connections"]["Row"];
+export type CharacterLocation = WorldDatabase["public"]["Tables"]["character_locations"]["Row"];
+export type TravelEntry = WorldDatabase["public"]["Tables"]["character_travel_log"]["Row"];
 
 /** O cliente autenticado do Supabase conhece o schema da Fase 01; este cast isolado adiciona o mundo. */
 export function worldClient(client: unknown): WorldClient {
