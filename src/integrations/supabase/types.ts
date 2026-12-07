@@ -36,6 +36,90 @@ export type Database = {
         }
         Relationships: []
       }
+      character_locations: {
+        Row: {
+          arrived_at: string
+          character_id: string
+          location_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          arrived_at?: string
+          character_id: string
+          location_id: string
+          updated_at?: string
+        }
+        Update: {
+          arrived_at?: string
+          character_id?: string
+          location_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "character_locations_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: true
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "character_locations_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      character_travel_log: {
+        Row: {
+          character_id: string
+          from_location_id: string | null
+          id: number
+          to_location_id: string
+          travelled_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          character_id: string
+          from_location_id?: string | null
+          id?: never
+          to_location_id: string
+          travelled_at?: string
+        }
+        Update: {
+          character_id?: string
+          from_location_id?: string | null
+          id?: never
+          to_location_id?: string
+          travelled_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "character_travel_log_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "character_travel_log_from_location_id_fkey"
+            columns: ["from_location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "character_travel_log_to_location_id_fkey"
+            columns: ["to_location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       characters: {
         Row: {
           appearance: string
@@ -88,6 +172,28 @@ export type Database = {
           },
         ]
       }
+      continents: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          id: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       game_settings: {
         Row: {
           key: string
@@ -103,6 +209,97 @@ export type Database = {
           value?: number
         }
         Relationships: []
+      }
+      location_connections: {
+        Row: {
+          created_at: string
+          from_id: string
+          id: string
+          requires_level: number
+          to_id: string
+          travel_minutes: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_id: string
+          id?: string
+          requires_level?: number
+          to_id: string
+          travel_minutes?: number
+        }
+        Update: {
+          created_at?: string
+          from_id?: string
+          id?: string
+          requires_level?: number
+          to_id?: string
+          travel_minutes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "location_connections_from_id_fkey"
+            columns: ["from_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "location_connections_to_id_fkey"
+            columns: ["to_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      locations: {
+        Row: {
+          created_at: string
+          description: string
+          hint: string
+          id: string
+          kind: string
+          map_x: number
+          map_y: number
+          name: string
+          region_id: string
+          safe: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          hint?: string
+          id: string
+          kind: string
+          map_x: number
+          map_y: number
+          name: string
+          region_id: string
+          safe?: boolean
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          hint?: string
+          id?: string
+          kind?: string
+          map_x?: number
+          map_y?: number
+          name?: string
+          region_id?: string
+          safe?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "locations_region_id_fkey"
+            columns: ["region_id"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -125,6 +322,42 @@ export type Database = {
           id?: string
         }
         Relationships: []
+      }
+      regions: {
+        Row: {
+          continent_id: string
+          created_at: string
+          danger_level: number
+          description: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          continent_id: string
+          created_at?: string
+          danger_level?: number
+          description: string
+          id: string
+          name: string
+        }
+        Update: {
+          continent_id?: string
+          created_at?: string
+          danger_level?: number
+          description?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "regions_continent_id_fkey"
+            columns: ["continent_id"]
+            isOneToOne: false
+            referencedRelation: "continents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -156,6 +389,28 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      move_character: {
+        Args: { p_character_id: string; p_location_id: string }
+        Returns: {
+          arrived_at: string
+          character_id: string
+          location_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "character_locations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      world_population: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          adventurers: number
+          location_id: string
+        }[]
       }
     }
     Enums: {
