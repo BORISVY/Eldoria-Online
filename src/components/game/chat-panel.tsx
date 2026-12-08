@@ -1,32 +1,46 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Send, Mail, User } from "lucide-react";
+import { Send, MessagesSquare } from "lucide-react";
 import { sendChatMessage } from "@/features/presence/presence.functions";
 import { sendChatMessageSchema } from "@/features/presence/schema";
+import { MAX_CHAT_MESSAGE_LENGTH } from "@/features/presence/rules";
+import type { ChatMessageView } from "@/features/presence/database";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type ChatPanelProps = {
   channelId: string;
+  channelName: string;
+  locationName: string;
   characterId: string;
-  characterName: string;
-  messages: Array<{
-    id: string;
-    channel_id: string;
-    character_id: string;
-    content: string;
-    created_at: string;
-  }>;
+  messages: ChatMessageView[];
+  realtimeConnected: boolean;
+  onSent: () => void | Promise<void>;
 };
 
-export function ChatPanel({ channelId, characterId, characterName, messages }: ChatPanelProps) {
+export function ChatPanel({
+  channelId,
+  channelName,
+  locationName,
+  characterId,
+  messages,
+  realtimeConnected,
+  onSent,
+}: ChatPanelProps) {
   const send = useServerFn(sendChatMessage);
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  const lastMessageId = messages[messages.length - 1]?.id;
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  useEffect(() => {
+    const element = listRef.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  }, [lastMessageId, channelId]);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
     setError("");
     const parsed = sendChatMessageSchema.safeParse({
       channel_id: channelId,
@@ -42,6 +56,7 @@ export function ChatPanel({ channelId, characterId, characterName, messages }: C
       const result = await send({ data: parsed.data });
       if (result.ok) {
         setContent("");
+        await onSent();
       } else {
         setError(result.reason);
       }
@@ -53,12 +68,17 @@ export function ChatPanel({ channelId, characterId, characterName, messages }: C
   }
 
   return (
-    <section className="chat-panel" aria-label="Chat do canal">
+    <section className="chat-panel" aria-label="Chat do canal local">
       <div className="chat-header">
-        <Mail size={18} aria-hidden="true" />
+        <MessagesSquare size={18} aria-hidden="true" />
         <div>
-          <span className="section-label">Canal de chat</span>
-          <h2 className="chat-title">{channelId}</h2>
+          <span className="section-label">Canal local · {locationName}</span>
+          <h2 className="chat-title">{channelName}</h2>
+          <p className="chat-sync">
+            {realtimeConnected
+              ? "Tempo real conectado."
+              : "Atualização automática a cada poucos segundos."}
+          </p>
         </div>
       </div>
 
@@ -68,28 +88,34 @@ export function ChatPanel({ channelId, characterId, characterName, messages }: C
         </p>
       )}
 
-      <div className="chat-messages">
+      <div className="chat-messages" ref={listRef}>
         {messages.length === 0 ? (
-          <p className="chat-empty">Nenhuma mensagem ainda. Seja o primeiro a escrever.</p>
+          <p className="chat-empty">
+            Nenhuma mensagem ainda neste local. Seja o primeiro a escrever.
+          </p>
         ) : (
           <ul className="chat-messages-list">
-            {messages.map((msg) => (
-              <li
-                key={msg.id}
-                className={`chat-message ${msg.character_id === characterId ? "chat-message-own" : "chat-message-other"}`}
-              >
-                <span className="chat-message-author">
-                  {msg.character_id === characterId ? "Você" : characterName}
-                </span>
-                <span className="chat-message-content">{msg.content}</span>
-                <time className="chat-message-time">
-                  {new Date(msg.created_at).toLocaleTimeString("pt-BR", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </time>
-              </li>
-            ))}
+            {messages.map((message) => {
+              const own = message.character_id === characterId;
+              return (
+                <li
+                  key={message.id}
+                  className={`chat-message ${own ? "chat-message-own" : "chat-message-other"}`}
+                >
+                  <span className="chat-message-author">
+                    {message.character_name}
+                    {own ? " (você)" : ""}
+                  </span>
+                  <span className="chat-message-content">{message.content}</span>
+                  <time className="chat-message-time" dateTime={message.created_at}>
+                    {new Date(message.created_at).toLocaleTimeString("pt-BR", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </time>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -97,16 +123,21 @@ export function ChatPanel({ channelId, characterId, characterName, messages }: C
       <form onSubmit={submit} className="chat-form">
         <Input
           name="content"
-          placeholder="Digite sua mensagem…"
+          placeholder={`Falar em ${locationName}…`}
           value={content}
-          onChange={(e) => setContent(e.target.value)}
+          maxLength={MAX_CHAT_MESSAGE_LENGTH}
+          onChange={(event) => setContent(event.target.value)}
           disabled={busy}
+          aria-label="Mensagem para o canal local"
         />
         <Button type="submit" disabled={busy || !content.trim()} size="sm">
           <Send size={16} aria-hidden="true" />
-          Enviar
+          {busy ? "Enviando…" : "Enviar"}
         </Button>
       </form>
+      <p className="chat-counter">
+        {content.trim().length}/{MAX_CHAT_MESSAGE_LENGTH}
+      </p>
     </section>
   );
 }

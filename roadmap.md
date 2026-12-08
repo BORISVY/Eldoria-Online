@@ -98,12 +98,18 @@
 - [x] Rota `/chat` com seletor de personagem, painel de chat e status de presença.
 - [x] Link "Chat" na navegação.
 - [x] Testes unitários das regras de autorização (8 casos).
-- [ ] Verificar de ponta a ponta com duas contas: enviar/receber mensagem, canais, presença e
-      retomada. Até lá, chat/presença não devem ser tratados como concluídos.
+- [x] Consolidação local de chat/presença: canal local real por localização, RPCs validadas
+      (`join_local_chat`, `leave_local_chat`, `get_chat_messages`, envio com local/membresia),
+      heartbeat com `last_seen_at`, presentes no local, RLS restrita e Realtime com fallback
+      para polling (`docs/sql/0008_eldoria_chat_presence_consolidation.sql`,
+      `docs/consolidacao-chat-presenca.md`).
+- [ ] Aplicar o SQL 0008 em produção e verificar de ponta a ponta com duas contas:
+      enviar/receber mensagem, troca de local, presença online/offline e retomada.
+      Até lá, chat/presença não devem ser tratados como concluídos em produção.
 - [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/presence/database.ts`.
 
 ## Próxima fase
 
-- [ ] Consolidar chat/presença de ponta a ponta antes de expandir sistemas.
+- [ ] Concluir a verificação de chat/presença em produção antes de expandir sistemas.
 - [ ] Depois: campanhas/mestres e Eldoria AI Engine independente (NVIDIA NIM/Ollama, fallback
       determinístico, sem Lovable AI em runtime e sem fallback pago automático).

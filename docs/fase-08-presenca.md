@@ -1,5 +1,14 @@
 # Fase 08 — Presença em tempo real
 
+> **Atualização (consolidação):** a entrega original desta fase tinha rota
+> `/chat` com canal artificial e presença fixa. A consolidação real (canal
+> local por localização, heartbeat, presentes, RLS restrita e Realtime com
+> fallback para polling) está documentada em
+> `docs/consolidacao-chat-presenca.md` e depende de aplicar
+> `docs/sql/0008_eldoria_chat_presence_consolidation.sql` em produção, com
+> verificação posterior em duas contas. O texto abaixo descreve a fase
+> original (SQL 0006).
+
 ## Objetivo
 
 A Fase 08 entrega **presença em tempo real** para personagens: canais privados de chat, status online/idle/offline/em combate e notificações de combate.
