@@ -48,6 +48,20 @@
 - [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/world/database.ts`.
 - [ ] Rodar o `REVOKE` final de `INSERT/UPDATE/DELETE` em `character_locations` e `character_travel_log`.
 
+## Fase 05 — Economia e recursos
+
+- [x] Schema de economia: `character_wallets`, `items`, `character_inventory`, `character_transactions` (`docs/sql/0003_eldoria_economy.sql`).
+- [x] Trigger `assign_starting_wallet` (50 moedas iniciais por personagem).
+- [x] Função transacional `transfer_coins` (propriedade, saldo suficiente, débito/crédito + histórico).
+- [x] Função `add_coins` (adicionar moeda, para admin/recompensas).
+- [x] Server functions `getWallet`, `getInventory`, `getTransactions`, `transferCoins`, `addCoins`.
+- [x] Regras de autorização (mesmo personagem, destinatário, saldo, quantia válida).
+- [x] Rota `/economy` com seletor de personagem, carteira, inventário, transferência e transações.
+- [x] Link "Economia" na navegação.
+- [x] Testes unitários das regras de autorização.
+- [ ] Verificar no navegador: transferência persiste e saldo é atualizado.
+- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/economy/database.ts`.
+
 ## Próxima fase
 
-- [ ] Fase 05 — Economia e recursos: moeda, itens, inventário e transações entre personagens.
+- [ ] Fase 06 — Combate: sistema de turnos, ações de combate e integração com o mapa de mundo.

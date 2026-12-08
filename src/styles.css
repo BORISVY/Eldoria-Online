@@ -288,3 +288,36 @@
   .command-suggestions { left:0; right:0; width:auto; }
   .command-history-item { flex-direction:column; gap:6px; align-items:stretch; }
 }
+
+/* Fase 05 — Economia e recursos */
+.economy-grid { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:24px; align-items:start; min-width:0; }
+.economy-main,.economy-side { display:grid; gap:20px; min-width:0; }
+.wallet-panel,.inventory-panel,.transfer-panel,.transactions-panel { border:1px solid var(--border); border-radius:6px; padding:20px; background:var(--card); }
+.wallet-header,.inventory-header,.transfer-header,.transactions-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.wallet-amount { font-size:24px; font-weight:700; letter-spacing:-0.5px; color:var(--foreground); margin:2px 0 0; }
+.wallet-hint,.inventory-empty,.transactions-empty { font-size:12px; color:var(--muted-foreground); }
+.inventory-count { font-size:16px; font-weight:600; color:var(--foreground); margin:2px 0 0; }
+.transactions-count { font-size:16px; font-weight:600; color:var(--foreground); margin:2px 0 0; }
+.inventory-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.inventory-item { display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid var(--border); border-radius:4px; padding:10px 12px; background:var(--background); }
+.inventory-item-info { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.inventory-item-name { font-weight:600; color:var(--foreground); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.inventory-item-kind { font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--primary); }
+.inventory-item-value { font-size:11px; color:var(--muted-foreground); }
+.inventory-item-meta { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted-foreground); }
+.inventory-item-equipped { font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:var(--primary); background:var(--accent); color:var(--accent-foreground); border-radius:4px; padding:1px 6px; }
+.transactions-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; max-height:260px; overflow-y:auto; }
+.transaction-item { display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid var(--border); border-radius:4px; padding:8px 12px; background:var(--background); }
+.transaction-info { display:flex; flex-direction:column; gap:2px; }
+.transaction-kind { font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:var(--primary); }
+.transaction-direction { font-size:11px; color:var(--muted-foreground); }
+.transaction-amount { font-weight:600; color:var(--foreground); }
+.transaction-time { font-size:11px; color:var(--muted-foreground); }
+.transfer-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.transfer-form { display:flex; gap:10px; align-items:flex-end; max-width:400px; }
+.character-picker { display:flex; flex-wrap:wrap; align-items:center; gap:8px; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:16px; }
+.character-picker .section-label { font-weight:600; color:var(--foreground); }
+
+@media (max-width:900px) {
+  .economy-grid { grid-template-columns:1fr; }
+}
