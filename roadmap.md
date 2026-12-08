@@ -75,6 +75,17 @@
 - [ ] Verificar no navegador: iniciar combate, executar ações, finalizar com vencedor.
 - [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/combat/database.ts`.
 
+## Fase 07 — Economia expandida
+
+- [x] Schema: `combat_rewards`, `combat_loot`, `npc_vendors`, `vendor_items` (`docs/sql/0005_eldoria_economy_expanded.sql`).
+- [x] Função transacional `claim_combat_reward` (propriedade, moeda e item na carteira/inventário).
+- [x] Função transacional `purchase_from_vendor` (saldo, estoque, débito + item ao comprador).
+- [x] Server functions `claimCombatReward`, `purchaseFromVendor`, `getCombatRewards`, `getNpcVendors`.
+- [x] Regras de autorização (recompensa própria, saldo, estoque, quantidade válida).
+- [x] Testes unitários das regras de autorização (10 casos).
+- [ ] Verificar no navegador: reclamar recompensa, comprar item de vendedor.
+- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/economy_expanded/database.ts`.
+
 ## Próxima fase
 
-- [ ] Fase 07 — Economia expandida: recompensas de combate, loot, compras de NPCs e integração entre combate e carteira/inventário.
+- [ ] Fase 08 — Presença em tempo real: canais privados, atualização de posição ao vivo e notificações de combate.
