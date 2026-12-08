@@ -64,16 +64,18 @@
 
 ## Fase 06 — Combate
 
-- [x] Schema de combate: `combats`, `combat_participants`, `combat_actions`, `combat_log` (`docs/sql/0004_eldoria_combat.sql`).
-- [x] Função transacional `start_combat` (iniciativa aleatória, participantes, log de início).
-- [x] Função transacional `execute_combat_action` (ataque, cura, fuga; valida turno, dano, fim de combate).
-- [x] Server functions `startCombat`, `executeCombatAction`, `getCombatState`.
-- [x] Regras puras: dano, cura, iniciativa, turno, vencedor, mensagens (sem banco).
-- [x] Rota `/combat` com seletor de personagem e painel de combate.
-- [x] Link "Combate" na navegação.
-- [x] Testes unitários das regras de combate (15 casos).
-- [ ] Verificar no navegador: iniciar combate, executar ações, finalizar com vencedor.
+- [x] Schema inicial de combate (`docs/sql/0004_eldoria_combat.sql`), mas ele não era jogável:
+      `start_combat` lia `characters.max_hp` inexistente e faltavam validações de dono/local/turno.
+- [x] Consolidação local do combate 1v1 (`docs/sql/0007_eldoria_combat_consolidation.sql` +
+      `docs/consolidacao-combate-1v1.md`): HP por classe+nível no backend, snapshots de nome/classe,
+      turno/rodada/versão explícitos, RLS dos dois participantes, lobby seguro de oponentes,
+      estado completo, rota `/combat` funcional com retomada e polling.
+- [x] Testes unitários das regras puras de combate (HP, alvo, turno/rodada, vencedor por morte/fuga).
+- [ ] Aplicar `docs/sql/0007_eldoria_combat_consolidation.sql` pelo Lovable/SQL editor.
+- [ ] Verificar com duas contas no mesmo local: desafiar, alternar turnos, curar, fugir/matar,
+      vencedor gravado, reload retomando combate ativo e rejeição fora de turno/local.
 - [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/combat/database.ts`.
+- [ ] Gerar recompensa transacional ao vencedor e bloquear movimento durante combate ativo.
 
 ## Fase 07 — Economia expandida
 
@@ -96,9 +98,12 @@
 - [x] Rota `/chat` com seletor de personagem, painel de chat e status de presença.
 - [x] Link "Chat" na navegação.
 - [x] Testes unitários das regras de autorização (8 casos).
-- [ ] Verificar no navegador: enviar mensagem, atualizar presença.
+- [ ] Verificar de ponta a ponta com duas contas: enviar/receber mensagem, canais, presença e
+      retomada. Até lá, chat/presença não devem ser tratados como concluídos.
 - [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/presence/database.ts`.
 
 ## Próxima fase
 
-- [ ] Fase 09 — IA e comandos avançados: integração com a Eldoria AI Engine (NVIDIA NIM/Ollama) para comandos de texto avançados e NPCs inteligentes.
+- [ ] Consolidar chat/presença de ponta a ponta antes de expandir sistemas.
+- [ ] Depois: campanhas/mestres e Eldoria AI Engine independente (NVIDIA NIM/Ollama, fallback
+      determinístico, sem Lovable AI em runtime e sem fallback pago automático).

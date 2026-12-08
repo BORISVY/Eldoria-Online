@@ -13,6 +13,9 @@ import {
   nextTurn,
   actionMessage,
   canAct,
+  maxHpFor,
+  validateActionTarget,
+  winnerAfterAction,
   type CombatParticipantSummary,
 } from "@/features/combat/rules";
 
@@ -124,9 +127,88 @@ describe("regras de combate", () => {
     expect(second.round).toBe(1);
   });
 
-  it("volta ao primeiro participante após o último", () => {
-    const wrapped = nextTurn([p1, p2], "goblin");
+  it("volta ao primeiro participante após o último e avança a rodada", () => {
+    const wrapped = nextTurn([p1, p2], "goblin", 3);
     expect(wrapped.current_character_id).toBe("hero");
+    expect(wrapped.round).toBe(4);
+  });
+
+  it("deriva HP máximo de classe e nível como o SQL 0007", () => {
+    expect(maxHpFor("warrior", 1)).toBe(42);
+    expect(maxHpFor("mage", 1)).toBe(28);
+    expect(maxHpFor("paladin", 5)).toBe(64);
+    expect(maxHpFor("classe-desconhecida", 2)).toBe(37);
+    expect(maxHpFor("rogue", 999)).toBe(32 + 59 * 5);
+  });
+
+  it("valida alvo de ataque, cura e fuga", () => {
+    expect(
+      validateActionTarget({
+        actionType: "attack",
+        characterId: "hero",
+        opponentId: "goblin",
+        targetId: null,
+      }),
+    ).toEqual({ ok: true, targetId: "goblin" });
+    expect(
+      validateActionTarget({
+        actionType: "attack",
+        characterId: "hero",
+        opponentId: "goblin",
+        targetId: "hero",
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateActionTarget({
+        actionType: "heal",
+        characterId: "hero",
+        opponentId: "goblin",
+        targetId: null,
+      }),
+    ).toEqual({ ok: true, targetId: "hero" });
+    expect(
+      validateActionTarget({
+        actionType: "heal",
+        characterId: "hero",
+        opponentId: "goblin",
+        targetId: "goblin",
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateActionTarget({
+        actionType: "flee",
+        characterId: "hero",
+        opponentId: "goblin",
+        targetId: null,
+      }),
+    ).toEqual({ ok: true, targetId: null });
+  });
+
+  it("define vencedor por morte ou fuga em 1v1", () => {
+    expect(
+      winnerAfterAction({
+        actionType: "attack",
+        actorId: "hero",
+        opponentId: "goblin",
+        opponentHpAfter: 0,
+      }),
+    ).toBe("hero");
+    expect(
+      winnerAfterAction({
+        actionType: "flee",
+        actorId: "hero",
+        opponentId: "goblin",
+        opponentHpAfter: 20,
+      }),
+    ).toBe("goblin");
+    expect(
+      winnerAfterAction({
+        actionType: "heal",
+        actorId: "hero",
+        opponentId: "goblin",
+        opponentHpAfter: 20,
+      }),
+    ).toBeNull();
   });
 
   it("gera mensagens de ação", () => {
@@ -175,5 +257,23 @@ describe("regras de combate", () => {
     expect(canAct({ isAlive: false, isFled: false, combatStatus: "active" })).toBe(false);
     expect(canAct({ isAlive: true, isFled: true, combatStatus: "active" })).toBe(false);
     expect(canAct({ isAlive: true, isFled: false, combatStatus: "completed" })).toBe(false);
+    expect(
+      canAct({
+        isAlive: true,
+        isFled: false,
+        combatStatus: "active",
+        characterId: "hero",
+        currentTurnCharacterId: "goblin",
+      }),
+    ).toBe(false);
+    expect(
+      canAct({
+        isAlive: true,
+        isFled: false,
+        combatStatus: "active",
+        characterId: "hero",
+        currentTurnCharacterId: "hero",
+      }),
+    ).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-// Regras puras de combate (Fase 06 — Combate).
+// Regras puras do combate 1v1 consolidado.
 // Nada aqui toca o banco: apenas calcula turno, dano, cura, iniciativa e estado do combate.
 
 export type CombatParticipantSummary = {
@@ -25,12 +25,80 @@ export type ActionResult = {
   message: string;
 };
 
-/** Calcula dano de ataque (base 5 + 1d6). */
+/**
+ * HP máximo derivado de classe + nível.
+ * Espelha public.eldoria_combat_max_hp (SQL 0007); o banco é a autoridade.
+ */
+export function maxHpFor(classId: string, level: number): number {
+  const safeLevel = Math.max(1, Math.min(60, Math.trunc(level) || 1));
+  const table: Record<string, { base: number; perLevel: number }> = {
+    warrior: { base: 42, perLevel: 6 },
+    paladin: { base: 40, perLevel: 6 },
+    archer: { base: 34, perLevel: 5 },
+    rogue: { base: 32, perLevel: 5 },
+    mage: { base: 28, perLevel: 4 },
+  };
+  const entry = table[classId.toLowerCase()] ?? { base: 32, perLevel: 5 };
+  return entry.base + (safeLevel - 1) * entry.perLevel;
+}
+
+/** Validação pura do alvo conforme a ação; o banco repete a validação. */
+export function validateActionTarget({
+  actionType,
+  characterId,
+  opponentId,
+  targetId,
+}: {
+  actionType: string;
+  characterId: string;
+  opponentId: string | null;
+  targetId: string | null | undefined;
+}): { ok: true; targetId: string | null } | { ok: false; reason: string } {
+  if (actionType === "attack") {
+    if (!opponentId) return { ok: false, reason: "Oponente não encontrado." };
+    if (targetId && targetId !== opponentId) {
+      return { ok: false, reason: "Ataque só pode mirar o oponente." };
+    }
+    return { ok: true, targetId: opponentId };
+  }
+  if (actionType === "heal") {
+    if (targetId && targetId !== characterId) {
+      return { ok: false, reason: "Cura só pode mirar o próprio personagem." };
+    }
+    return { ok: true, targetId: characterId };
+  }
+  if (actionType === "flee") {
+    if (targetId && targetId !== characterId) {
+      return { ok: false, reason: "Fuga não aceita alvo." };
+    }
+    return { ok: true, targetId: null };
+  }
+  return { ok: false, reason: "Tipo de ação inválido." };
+}
+
+/** Vencedor imediato de fuga/morte em 1v1; null se o combate continua. */
+export function winnerAfterAction({
+  actionType,
+  actorId,
+  opponentId,
+  opponentHpAfter,
+}: {
+  actionType: string;
+  actorId: string;
+  opponentId: string;
+  opponentHpAfter: number;
+}): string | null {
+  if (actionType === "flee") return opponentId;
+  if (actionType === "attack" && opponentHpAfter <= 0) return actorId;
+  return null;
+}
+
+/** Calcula dano de ataque (6 a 11, igual ao SQL 0007). */
 export function attackDamage(): number {
   return 5 + Math.floor(Math.random() * 6) + 1;
 }
 
-/** Calcula cura (base 8 + 1d6). */
+/** Calcula cura bruta (9 a 14, igual ao SQL 0007; o banco limita ao HP máximo). */
 export function healAmount(): number {
   return 8 + Math.floor(Math.random() * 6) + 1;
 }
@@ -99,21 +167,26 @@ export function applyHeal(
 export function nextTurn(
   participants: CombatParticipantSummary[],
   currentId: string | null,
+  currentRound = 1,
 ): { current_character_id: string | null; round: number } {
   const active = activeParticipants(participants);
-  if (active.length === 0) return { current_character_id: null, round: 0 };
+  const safeRound = Math.max(1, Math.trunc(currentRound) || 1);
+  if (active.length === 0) return { current_character_id: null, round: safeRound };
 
   const sorted = sortByInitiative(active);
   if (!currentId) {
-    return { current_character_id: sorted[0]!.character_id, round: 1 };
+    return { current_character_id: sorted[0]!.character_id, round: safeRound };
   }
 
   const currentIndex = sorted.findIndex((p) => p.character_id === currentId);
-  if (currentIndex === -1 || currentIndex === sorted.length - 1) {
-    return { current_character_id: sorted[0]!.character_id, round: 1 };
+  if (currentIndex === -1) {
+    return { current_character_id: sorted[0]!.character_id, round: safeRound };
+  }
+  if (currentIndex === sorted.length - 1) {
+    return { current_character_id: sorted[0]!.character_id, round: safeRound + 1 };
   }
 
-  return { current_character_id: sorted[currentIndex + 1]!.character_id, round: 1 };
+  return { current_character_id: sorted[currentIndex + 1]!.character_id, round: safeRound };
 }
 
 /** Gera a mensagem de resultado de uma ação de combate. */
@@ -152,10 +225,18 @@ export function canAct({
   isAlive,
   isFled,
   combatStatus,
+  characterId,
+  currentTurnCharacterId,
 }: {
   isAlive: boolean;
   isFled: boolean;
   combatStatus: string;
+  characterId?: string;
+  currentTurnCharacterId?: string | null;
 }): boolean {
-  return isAlive && !isFled && combatStatus === "active";
+  if (!isAlive || isFled || combatStatus !== "active") return false;
+  if (characterId !== undefined && currentTurnCharacterId !== undefined) {
+    return currentTurnCharacterId === characterId;
+  }
+  return true;
 }

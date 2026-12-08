@@ -19,18 +19,6 @@ ALTER TABLE public.chat_channels ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.chat_channels TO authenticated;
 GRANT ALL ON public.chat_channels TO service_role;
 
-DROP POLICY IF EXISTS chat_channels_read ON public.chat_channels;
-CREATE POLICY chat_channels_read ON public.chat_channels FOR SELECT TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.chat_channel_members ccm
-      WHERE ccm.channel_id = chat_channels.id
-        AND EXISTS (
-          SELECT 1 FROM public.characters c WHERE c.id = ccm.character_id AND c.owner_id = auth.uid()
-        )
-    )
-  );
-
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.chat_channels FROM authenticated, anon;
 
 -- 2. Membros de canais ---------------------------------------------------------------
@@ -44,6 +32,18 @@ CREATE TABLE IF NOT EXISTS public.chat_channel_members (
 );
 CREATE INDEX IF NOT EXISTS chat_channel_members_channel ON public.chat_channel_members(channel_id);
 CREATE INDEX IF NOT EXISTS chat_channel_members_character ON public.chat_channel_members(character_id);
+
+DROP POLICY IF EXISTS chat_channels_read ON public.chat_channels;
+CREATE POLICY chat_channels_read ON public.chat_channels FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.chat_channel_members ccm
+      WHERE ccm.channel_id = chat_channels.id
+        AND EXISTS (
+          SELECT 1 FROM public.characters c WHERE c.id = ccm.character_id AND c.owner_id = auth.uid()
+        )
+    )
+  );
 
 ALTER TABLE public.chat_channel_members ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.chat_channel_members TO authenticated;

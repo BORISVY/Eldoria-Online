@@ -1,5 +1,7 @@
 # Fase 06 — Combate
 
+> Atualização: a implementação inicial não era jogável de ponta a ponta. A consolidação 1v1 está em `docs/consolidacao-combate-1v1.md` e `docs/sql/0007_eldoria_combat_consolidation.sql`, ainda pendente de aplicação/verificação em produção.
+
 ## Objetivo
 
 A Fase 06 entrega **combates baseados em turnos** entre personagens. O jogador pode atacar, curar ou fugir, com

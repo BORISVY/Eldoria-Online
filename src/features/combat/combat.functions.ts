@@ -1,185 +1,173 @@
-// Server functions para o combate de Eldoria (Fase 06 — Combate).
-// Toda validação de estado e escrita no banco acontece aqui, nunca no cliente.
+// Server functions do combate 1v1 consolidado.
+// O cliente nunca é autoridade: dono, local, turno, alvo, HP e vencedor são
+// validados nas RPCs SECURITY DEFINER de docs/sql/0007_eldoria_combat_consolidation.sql.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { combatClient } from "./database";
-import { startCombatSchema, executeCombatActionSchema } from "./schema";
-import { z } from "zod";
+import {
+  combatClient,
+  type Combat,
+  type CombatAction,
+  type CombatLobby,
+  type CombatStatePayload,
+} from "./database";
+import {
+  combatLobbySchema,
+  combatStateSchema,
+  executeCombatActionSchema,
+  startCombatSchema,
+} from "./schema";
 
-export type CombatResult =
-  | {
-      ok: true;
-      kind: "combat_started";
-      combat: { id: string; location_id: string; status: string };
+export type CombatError = { ok: false; kind: "error"; reason: string };
+export type CombatLobbyResult =
+  { ok: true; kind: "combat_lobby"; lobby: CombatLobby } | CombatError;
+export type CombatStateResult =
+  { ok: true; kind: "combat_state"; state: CombatStatePayload } | CombatError;
+export type StartCombatResult =
+  | { ok: true; kind: "combat_started"; combat: Combat; state: CombatStatePayload | null }
+  | CombatError;
+export type ExecuteCombatActionResult =
+  | { ok: true; kind: "action_executed"; action: CombatAction; state: CombatStatePayload | null }
+  | CombatError;
+
+type RpcError = { message?: string; code?: string } | null;
+
+const knownRpcMessages = [
+  "Sessão necessária",
+  "Este personagem não está disponível na sua conta",
+  "Oponente não encontrado",
+  "Escolha um oponente de outra conta",
+  "Não é possível combater contra si mesmo",
+  "Personagem e oponente são obrigatórios",
+  "Um dos personagens ainda não está posicionado no mundo",
+  "O oponente não está no mesmo local",
+  "O local informado não corresponde à posição real do personagem",
+  "Um dos personagens já está em um combate ativo",
+  "Combate não encontrado",
+  "Este combate já foi finalizado",
+  "O estado do combate mudou; atualize e tente novamente",
+  "Este combate não é um duelo 1v1 válido",
+  "Personagem não pode agir neste combate",
+  "Oponente não pode continuar neste combate",
+  "Ataque só pode mirar o oponente",
+  "Cura só pode mirar o próprio personagem",
+  "Fuga não aceita alvo",
+  "Tipo de ação inválido",
+];
+
+function rpcErrorReason(error: RpcError, fallback: string): string {
+  const message = error?.message?.trim();
+  if (
+    error?.code === "PGRST202" ||
+    message?.includes("Could not find the function") ||
+    message?.includes("function public.get_combat") ||
+    message?.includes("current_turn_character_id") ||
+    message?.includes("max_hp") ||
+    message?.includes("schema cache")
+  ) {
+    return "O combate consolidado ainda não foi aplicado no banco. Aplique docs/sql/0007_eldoria_combat_consolidation.sql pelo Lovable/SQL editor.";
+  }
+  if (message && knownRpcMessages.some((known) => message.startsWith(known))) return message;
+  if (message?.startsWith("Não é o turno de ") || message?.includes("já está com a vida cheia")) {
+    return message;
+  }
+  if (error) console.error("Erro de RPC de combate", error);
+  return fallback;
+}
+
+async function fetchState(
+  client: ReturnType<typeof combatClient>,
+  combatId: string,
+): Promise<CombatStatePayload | null> {
+  const result = await client.rpc("get_combat_state", { p_combat_id: combatId });
+  return result.error ? null : result.data;
+}
+
+export const getCombatLobby = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(combatLobbySchema)
+  .handler(async ({ data, context }): Promise<CombatLobbyResult> => {
+    const combat = combatClient(context.supabase as unknown);
+    const result = await combat.rpc("get_combat_lobby", {
+      p_character_id: data.character_id,
+    });
+    if (result.error || !result.data) {
+      return {
+        ok: false,
+        kind: "error",
+        reason: rpcErrorReason(result.error, "Não foi possível carregar a arena de combate."),
+      };
     }
-  | {
-      ok: true;
-      kind: "action_executed";
-      action: { id: string; action_type: string; damage: number; healed: number };
-    }
-  | {
-      ok: true;
-      kind: "combat_state";
-      combat: { id: string; status: string; winner_character_id: string | null };
-    }
-  | { ok: false; kind: "error"; reason: string };
+    return { ok: true, kind: "combat_lobby", lobby: result.data };
+  });
 
 export const startCombat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(startCombatSchema)
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data, context }): Promise<StartCombatResult> => {
     const combat = combatClient(context.supabase as unknown);
-
-    const [character, opponent] = await Promise.all([
-      context.supabase
-        .from("characters")
-        .select("id,name,owner_id")
-        .eq("id", data.character_id)
-        .eq("owner_id", context.userId)
-        .single(),
-      context.supabase
-        .from("characters")
-        .select("id,name")
-        .eq("id", data.opponent_character_id)
-        .single(),
-    ]);
-
-    if (character.error || !character.data) {
-      return {
-        ok: false,
-        kind: "error",
-        reason: "Este personagem não está disponível na sua conta.",
-      };
-    }
-    if (opponent.error || !opponent.data) {
-      return { ok: false, kind: "error", reason: "O oponente não existe." };
-    }
-    if (data.character_id === data.opponent_character_id) {
-      return { ok: false, kind: "error", reason: "Não é possível combater contra si mesmo." };
-    }
-
+    // Não consultamos o oponente em `characters`: a RLS só expõe personagens
+    // próprios. Existência/local/dono são validados dentro da RPC.
     const result = await combat.rpc("start_combat", {
       p_character_id: data.character_id,
       p_opponent_character_id: data.opponent_character_id,
-      p_location_id: data.location_id,
+      p_location_id: data.location_id ?? null,
     });
-
-    if (result.error) {
+    if (result.error || !result.data) {
       return {
         ok: false,
         kind: "error",
-        reason: result.error.message ?? "Não foi possível iniciar o combate.",
+        reason: rpcErrorReason(result.error, "Não foi possível iniciar o combate."),
       };
     }
-
     return {
       ok: true,
       kind: "combat_started",
-      combat: {
-        id: result.data.id,
-        location_id: result.data.location_id,
-        status: result.data.status,
-      },
+      combat: result.data,
+      state: await fetchState(combat, result.data.id),
     };
   });
 
 export const executeCombatAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(executeCombatActionSchema)
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data, context }): Promise<ExecuteCombatActionResult> => {
     const combat = combatClient(context.supabase as unknown);
-
-    const [character, combatRow] = await Promise.all([
-      context.supabase
-        .from("characters")
-        .select("id,name,owner_id")
-        .eq("id", data.character_id)
-        .eq("owner_id", context.userId)
-        .single(),
-      combat.from("combats").select("id,status").eq("id", data.combat_id).single(),
-    ]);
-
-    if (character.error || !character.data) {
-      return {
-        ok: false,
-        kind: "error",
-        reason: "Este personagem não está disponível na sua conta.",
-      };
-    }
-    if (combatRow.error || !combatRow.data) {
-      return { ok: false, kind: "error", reason: "Combate não encontrado." };
-    }
-    if (combatRow.data.status !== "active") {
-      return { ok: false, kind: "error", reason: "Este combate já foi finalizado." };
-    }
-
     const result = await combat.rpc("execute_combat_action", {
       p_combat_id: data.combat_id,
       p_character_id: data.character_id,
       p_action_type: data.action_type,
       p_target_character_id: data.target_character_id ?? null,
+      p_expected_version: data.expected_version ?? null,
     });
-
-    if (result.error) {
+    if (result.error || !result.data) {
       return {
         ok: false,
         kind: "error",
-        reason: result.error.message ?? "Não foi possível executar a ação.",
+        reason: rpcErrorReason(result.error, "Não foi possível executar a ação."),
       };
     }
-
     return {
       ok: true,
       kind: "action_executed",
-      action: {
-        id: result.data.id,
-        action_type: result.data.action_type,
-        damage: result.data.damage,
-        healed: result.data.healed,
-      },
+      action: result.data,
+      state: await fetchState(combat, data.combat_id),
     };
   });
 
 export const getCombatState = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    z.object({
-      combat_id: z.string().uuid("Combate inválido."),
-    }),
-  )
-  .handler(async ({ data, context }) => {
+  .inputValidator(combatStateSchema)
+  .handler(async ({ data, context }): Promise<CombatStateResult> => {
     const combat = combatClient(context.supabase as unknown);
-
-    const [combats, participants, actions, logs] = await Promise.all([
-      combat.from("combats").select("*").eq("id", data.combat_id).single(),
-      combat
-        .from("combat_participants")
-        .select("*")
-        .eq("combat_id", data.combat_id)
-        .order("initiative", { ascending: false }),
-      combat
-        .from("combat_actions")
-        .select("*")
-        .eq("combat_id", data.combat_id)
-        .order("created_at", { ascending: true }),
-      combat
-        .from("combat_log")
-        .select("*")
-        .eq("combat_id", data.combat_id)
-        .order("created_at", { ascending: true }),
-    ]);
-
-    if (combats.error || !combats.data) {
-      return { ok: false, kind: "error", reason: "Combate não encontrado." };
+    const result = await combat.rpc("get_combat_state", {
+      p_combat_id: data.combat_id,
+    });
+    if (result.error || !result.data) {
+      return {
+        ok: false,
+        kind: "error",
+        reason: rpcErrorReason(result.error, "Combate não encontrado."),
+      };
     }
-
-    return {
-      ok: true,
-      kind: "combat_state",
-      combat: {
-        id: combats.data.id,
-        status: combats.data.status,
-        winner_character_id: combats.data.winner_character_id,
-      },
-    };
+    return { ok: true, kind: "combat_state", state: result.data };
   });

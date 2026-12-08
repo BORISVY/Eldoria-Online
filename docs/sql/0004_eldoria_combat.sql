@@ -20,16 +20,6 @@ ALTER TABLE public.combats ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.combats TO authenticated;
 GRANT ALL ON public.combats TO service_role;
 
-DROP POLICY IF EXISTS combats_read ON public.combats;
-CREATE POLICY combats_read ON public.combats FOR SELECT TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.combat_participants cp
-      JOIN public.characters c ON c.id = cp.character_id
-      WHERE cp.combat_id = combats.id AND c.owner_id = auth.uid()
-    )
-  );
-
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.combats FROM authenticated, anon;
 
 -- 2. Participantes de combate -------------------------------------------
@@ -47,6 +37,16 @@ CREATE TABLE IF NOT EXISTS public.combat_participants (
 );
 CREATE INDEX IF NOT EXISTS combat_participants_combat ON public.combat_participants(combat_id);
 CREATE INDEX IF NOT EXISTS combat_participants_character ON public.combat_participants(character_id);
+
+DROP POLICY IF EXISTS combats_read ON public.combats;
+CREATE POLICY combats_read ON public.combats FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.combat_participants cp
+      JOIN public.characters c ON c.id = cp.character_id
+      WHERE cp.combat_id = combats.id AND c.owner_id = auth.uid()
+    )
+  );
 
 ALTER TABLE public.combat_participants ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.combat_participants TO authenticated;
