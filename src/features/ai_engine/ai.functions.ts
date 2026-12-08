@@ -1,5 +1,6 @@
 // Caso de uso inicial da Eldoria AI Engine: sugestão de narração para o
 // mestre humano revisar. Esta função nunca publica nem altera estado do jogo.
+import { callRpc } from "@/integrations/rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { loadAiEngineConfig } from "./config.server";
@@ -22,7 +23,7 @@ export const suggestCampaignNarration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(suggestCampaignNarrationSchema)
   .handler(async ({ data, context }): Promise<CampaignNarrationSuggestionResult> => {
-    const result = await context.supabase.rpc("get_campaign", {
+    const result = await callRpc(context.supabase, "get_campaign", {
       p_campaign_id: data.campaign_id,
       p_character_id: data.character_id,
     });

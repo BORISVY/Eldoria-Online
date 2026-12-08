@@ -2,6 +2,7 @@
 // O cliente nunca é autoridade: dono, papel, status, capacidade e
 // visibilidade são validados nas RPCs SECURITY DEFINER do SQL 0011.
 // Eventos são narrativos/auditáveis e não alteram o mundo oficial.
+import { callRpc } from "@/integrations/rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { CampaignDetail, CampaignInviteCandidate, CampaignList } from "./database";
@@ -102,7 +103,7 @@ export const listCampaigns = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(listCampaignsSchema)
   .handler(async ({ data, context }): Promise<CampaignListResult> => {
-    const result = await context.supabase.rpc("list_campaigns", {
+    const result = await callRpc(context.supabase, "list_campaigns", {
       p_character_id: data.character_id,
     });
     if (result.error || !result.data) {
@@ -119,7 +120,7 @@ export const getCampaign = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(getCampaignSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("get_campaign", {
+    const result = await callRpc(context.supabase, "get_campaign", {
       p_campaign_id: data.campaign_id,
       p_character_id: data.character_id,
     });
@@ -130,7 +131,7 @@ export const createCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(createCampaignSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("create_campaign", {
+    const result = await callRpc(context.supabase, "create_campaign", {
       p_character_id: data.character_id,
       p_title: data.title,
       p_description: data.description,
@@ -146,7 +147,7 @@ export const requestJoinCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(requestJoinCampaignSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("request_join_campaign", {
+    const result = await callRpc(context.supabase, "request_join_campaign", {
       p_campaign_id: data.campaign_id,
       p_character_id: data.character_id,
     });
@@ -157,7 +158,7 @@ export const searchCampaignInviteCandidates = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(searchCampaignInviteCandidatesSchema)
   .handler(async ({ data, context }): Promise<CampaignCandidatesResult> => {
-    const result = await context.supabase.rpc("search_campaign_invite_candidates", {
+    const result = await callRpc(context.supabase, "search_campaign_invite_candidates", {
       p_campaign_id: data.campaign_id,
       p_master_character_id: data.master_character_id,
       p_query: data.query,
@@ -176,7 +177,7 @@ export const inviteCampaignMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(inviteCampaignMemberSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("invite_campaign_member", {
+    const result = await callRpc(context.supabase, "invite_campaign_member", {
       p_campaign_id: data.campaign_id,
       p_master_character_id: data.master_character_id,
       p_character_id: data.character_id,
@@ -188,7 +189,7 @@ export const respondCampaignInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(respondCampaignInviteSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("respond_campaign_invite", {
+    const result = await callRpc(context.supabase, "respond_campaign_invite", {
       p_campaign_id: data.campaign_id,
       p_character_id: data.character_id,
       p_accept: data.accept,
@@ -200,7 +201,7 @@ export const reviewCampaignMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(reviewCampaignMemberSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("review_campaign_member", {
+    const result = await callRpc(context.supabase, "review_campaign_member", {
       p_campaign_id: data.campaign_id,
       p_master_character_id: data.master_character_id,
       p_character_id: data.character_id,
@@ -213,7 +214,7 @@ export const removeCampaignMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(removeCampaignMemberSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("remove_campaign_member", {
+    const result = await callRpc(context.supabase, "remove_campaign_member", {
       p_campaign_id: data.campaign_id,
       p_master_character_id: data.master_character_id,
       p_character_id: data.character_id,
@@ -225,7 +226,7 @@ export const leaveCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(leaveCampaignSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("leave_campaign", {
+    const result = await callRpc(context.supabase, "leave_campaign", {
       p_campaign_id: data.campaign_id,
       p_character_id: data.character_id,
     });
@@ -236,7 +237,7 @@ export const setCampaignStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(setCampaignStatusSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("set_campaign_status", {
+    const result = await callRpc(context.supabase, "set_campaign_status", {
       p_campaign_id: data.campaign_id,
       p_master_character_id: data.master_character_id,
       p_status: data.status,
@@ -248,7 +249,7 @@ export const publishCampaignEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(publishCampaignEventSchema)
   .handler(async ({ data, context }): Promise<CampaignDetailResult> => {
-    const result = await context.supabase.rpc("publish_campaign_event", {
+    const result = await callRpc(context.supabase, "publish_campaign_event", {
       p_campaign_id: data.campaign_id,
       p_character_id: data.character_id,
       p_event_type: data.event_type,

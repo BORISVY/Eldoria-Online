@@ -1,3 +1,4 @@
+import { callRpc } from "@/integrations/rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { characterSchema, profileSchema } from "./schema";
@@ -32,7 +33,7 @@ export const createCharacter = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(characterSchema)
   .handler(async ({ data, context }) => {
-    const result = await context.supabase.rpc("create_character", {
+    const result = await callRpc(context.supabase, "create_character", {
       p_name: data.name,
       p_race: data.race,
       p_class_id: data.class_id,

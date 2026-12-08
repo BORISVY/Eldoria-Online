@@ -1,5 +1,6 @@
 // Server functions para a economia de Eldoria (Fase 05 — Economia e recursos).
 // Toda validação de estado e escrita no banco acontece aqui, nunca no cliente.
+import { callRpc } from "@/integrations/rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { transferSchema, addCoinsSchema } from "./schema";
@@ -229,17 +230,17 @@ export const transferCoins = createServerFn({ method: "POST" })
       return { ok: false, kind: "error", reason: authorized.reason };
     }
 
-    const result = await economy.rpc("transfer_coins", {
+    const result = await callRpc(economy, "transfer_coins", {
       p_from_character_id: data.from_character_id,
       p_to_character_id: data.to_character_id,
       p_amount: data.amount,
     });
 
-    if (result.error) {
+    if (result.error || !result.data) {
       return {
         ok: false,
         kind: "error",
-        reason: result.error.message ?? "Não foi possível concluir a transferência.",
+        reason: result.error?.message || "Não foi possível concluir a transferência.",
       };
     }
 
@@ -285,16 +286,16 @@ export const addCoins = createServerFn({ method: "POST" })
       return { ok: false, kind: "error", reason: authorized.reason };
     }
 
-    const result = await economy.rpc("add_coins", {
+    const result = await callRpc(economy, "add_coins", {
       p_character_id: data.character_id,
       p_amount: data.amount,
     });
 
-    if (result.error) {
+    if (result.error || !result.data) {
       return {
         ok: false,
         kind: "error",
-        reason: result.error.message ?? "Não foi possível adicionar moeda.",
+        reason: result.error?.message || "Não foi possível adicionar moeda.",
       };
     }
 

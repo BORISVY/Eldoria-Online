@@ -3,6 +3,7 @@
 // (docs/sql/0004_eldoria_combat.sql +
 // docs/sql/0007_eldoria_combat_consolidation.sql).
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { RpcReturns } from "@/integrations/rpc-returns";
 import type { Database, Tables } from "@/integrations/supabase/types";
 
 export type CombatStatus = "active" | "completed" | "fled";
@@ -13,15 +14,15 @@ export type CombatParticipant = Tables<"combat_participants">;
 export type CombatAction = Tables<"combat_actions">;
 export type CombatLogEntry = Tables<"combat_log">;
 
-export type CombatLobby = Database["public"]["Functions"]["get_combat_lobby"]["Returns"];
+export type CombatLobby = RpcReturns["get_combat_lobby"];
 
 /** Dados públicos mínimos de um oponente elegível (nunca inclui owner_id). */
 export type CombatOpponent = CombatLobby["opponents"][number];
 export type CombatMonster = CombatLobby["monsters"][number];
 export type CharacterProgression =
-  Database["public"]["Functions"]["get_character_progression"]["Returns"];
+  RpcReturns["get_character_progression"];
 
-export type CombatStatePayload = Database["public"]["Functions"]["get_combat_state"]["Returns"];
+export type CombatStatePayload = RpcReturns["get_combat_state"];
 
 export type CombatDatabase = Database;
 export type CombatClient = SupabaseClient<Database>;

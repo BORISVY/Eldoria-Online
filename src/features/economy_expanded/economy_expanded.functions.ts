@@ -1,5 +1,6 @@
 // Server functions para a economia expandida de Eldoria (Fase 07 — Economia e recursos expandidos).
 // Toda validação de estado e escrita no banco acontece aqui, nunca no cliente.
+import { callRpc } from "@/integrations/rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { claimCombatRewardSchema, purchaseFromVendorSchema } from "./schema";
@@ -91,7 +92,7 @@ export const getLocalEconomy = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ character_id: z.string().uuid("Personagem inválido.") }))
   .handler(async ({ data, context }): Promise<LocalEconomyResult> => {
-    const result = await context.supabase.rpc("get_local_economy", {
+    const result = await callRpc(context.supabase, "get_local_economy", {
       p_character_id: data.character_id,
     });
     if (result.error || !result.data) {
@@ -111,15 +112,15 @@ export const claimCombatReward = createServerFn({ method: "POST" })
   .inputValidator(claimCombatRewardSchema)
   .handler(async ({ data, context }) => {
     // A RPC valida dono e resgate único atomicamente.
-    const result = await context.supabase.rpc("claim_combat_reward", {
+    const result = await callRpc(context.supabase, "claim_combat_reward", {
       p_reward_id: data.reward_id,
       p_character_id: data.character_id,
     });
-    if (result.error) {
+    if (result.error || !result.data) {
       return {
         ok: false,
         kind: "error",
-        reason: result.error.message ?? "Não foi possível reclamar a recompensa.",
+        reason: result.error?.message || "Não foi possível reclamar a recompensa.",
       };
     }
     return {
@@ -139,16 +140,16 @@ export const purchaseFromVendor = createServerFn({ method: "POST" })
   .inputValidator(purchaseFromVendorSchema)
   .handler(async ({ data, context }) => {
     // A RPC valida dono, local do vendedor, estoque e saldo atomicamente.
-    const result = await context.supabase.rpc("purchase_from_vendor", {
+    const result = await callRpc(context.supabase, "purchase_from_vendor", {
       p_character_id: data.character_id,
       p_vendor_item_id: data.vendor_item_id,
       p_quantity: data.quantity,
     });
-    if (result.error) {
+    if (result.error || !result.data) {
       return {
         ok: false,
         kind: "error",
-        reason: result.error.message ?? "Não foi possível concluir a compra.",
+        reason: result.error?.message || "Não foi possível concluir a compra.",
       };
     }
     return {

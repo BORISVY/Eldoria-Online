@@ -38,3 +38,5 @@ Eldoria é independente: não usar Lovable AI/Gateway nem créditos do Lovable.
 Provedores preparados são NVIDIA NIM e Ollama, somente pelo backend, com
 fallback determinístico e sem fallback pago automático. Veja
 `docs/AI_ENGINE.md`, `docs/AI_PROVIDERS.md` e `docs/AI_SECURITY.md`.
+
+- Backend function calls returning JSON go through `callRpc` (src/integrations/rpc.ts) typed by `src/integrations/rpc-returns.ts`; the generated types only say `Json`.

@@ -1,6 +1,7 @@
 // Server functions do combate 1v1 consolidado.
 // O cliente nunca é autoridade: dono, local, turno, alvo, HP e vencedor são
 // validados nas RPCs SECURITY DEFINER de docs/sql/0007_eldoria_combat_consolidation.sql.
+import { callRpc } from "@/integrations/rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -85,7 +86,7 @@ async function fetchState(
   client: SupabaseClient<Database>,
   combatId: string,
 ): Promise<CombatStatePayload | null> {
-  const result = await client.rpc("get_combat_state", { p_combat_id: combatId });
+  const result = await callRpc(client, "get_combat_state", { p_combat_id: combatId });
   return result.error ? null : result.data;
 }
 
@@ -94,7 +95,7 @@ export const getCombatLobby = createServerFn({ method: "GET" })
   .inputValidator(combatLobbySchema)
   .handler(async ({ data, context }): Promise<CombatLobbyResult> => {
     const combat = context.supabase;
-    const result = await combat.rpc("get_combat_lobby", {
+    const result = await callRpc(combat, "get_combat_lobby", {
       p_character_id: data.character_id,
     });
     if (result.error || !result.data) {
@@ -114,7 +115,7 @@ export const startCombat = createServerFn({ method: "POST" })
     const combat = context.supabase;
     // Não consultamos o oponente em `characters`: a RLS só expõe personagens
     // próprios. Existência/local/dono são validados dentro da RPC.
-    const result = await combat.rpc("start_combat", {
+    const result = await callRpc(combat, "start_combat", {
       p_character_id: data.character_id,
       p_opponent_character_id: data.opponent_character_id,
       p_location_id: data.location_id ?? null,
@@ -139,7 +140,7 @@ export const startMonsterCombat = createServerFn({ method: "POST" })
   .inputValidator(startMonsterCombatSchema)
   .handler(async ({ data, context }): Promise<StartCombatResult> => {
     const combat = context.supabase;
-    const result = await combat.rpc("start_monster_combat", {
+    const result = await callRpc(combat, "start_monster_combat", {
       p_character_id: data.character_id,
       p_monster_id: data.monster_id,
     });
@@ -163,7 +164,7 @@ export const executeCombatAction = createServerFn({ method: "POST" })
   .inputValidator(executeCombatActionSchema)
   .handler(async ({ data, context }): Promise<ExecuteCombatActionResult> => {
     const combat = context.supabase;
-    const result = await combat.rpc("execute_combat_action", {
+    const result = await callRpc(combat, "execute_combat_action", {
       p_combat_id: data.combat_id,
       p_character_id: data.character_id,
       p_action_type: data.action_type,
@@ -190,7 +191,7 @@ export const getCombatState = createServerFn({ method: "GET" })
   .inputValidator(combatStateSchema)
   .handler(async ({ data, context }): Promise<CombatStateResult> => {
     const combat = context.supabase;
-    const result = await combat.rpc("get_combat_state", {
+    const result = await callRpc(combat, "get_combat_state", {
       p_combat_id: data.combat_id,
     });
     if (result.error || !result.data) {

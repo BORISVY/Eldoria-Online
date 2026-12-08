@@ -2,6 +2,7 @@
 // O cliente nunca é autoridade: dono, local real, membresia, limites e status
 // são validados nas RPCs SECURITY DEFINER de
 // docs/sql/0008_eldoria_chat_presence_consolidation.sql.
+import { callRpc } from "@/integrations/rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { type CharacterPresence, type ChatMessageView, type LocalChatState } from "./database";
@@ -68,7 +69,7 @@ export const joinLocalChat = createServerFn({ method: "POST" })
   .inputValidator(joinLocalChatSchema)
   .handler(async ({ data, context }): Promise<LocalChatResult> => {
     const presence = context.supabase;
-    const result = await presence.rpc("join_local_chat", {
+    const result = await callRpc(presence, "join_local_chat", {
       p_character_id: data.character_id,
       p_limit: data.limit ?? 50,
     });
@@ -87,7 +88,7 @@ export const leaveLocalChat = createServerFn({ method: "POST" })
   .inputValidator(leaveLocalChatSchema)
   .handler(async ({ data, context }): Promise<PresenceResult> => {
     const presence = context.supabase;
-    const result = await presence.rpc("leave_local_chat", {
+    const result = await callRpc(presence, "leave_local_chat", {
       p_character_id: data.character_id,
     });
     if (result.error || !result.data) {
@@ -105,7 +106,7 @@ export const sendChatMessage = createServerFn({ method: "POST" })
   .inputValidator(sendChatMessageSchema)
   .handler(async ({ data, context }): Promise<SendMessageResult> => {
     const presence = context.supabase;
-    const result = await presence.rpc("send_chat_message", {
+    const result = await callRpc(presence, "send_chat_message", {
       p_channel_id: data.channel_id,
       p_character_id: data.character_id,
       p_content: data.content,
@@ -125,7 +126,7 @@ export const getChatMessages = createServerFn({ method: "GET" })
   .inputValidator(getChatMessagesSchema)
   .handler(async ({ data, context }): Promise<MessagesResult> => {
     const presence = context.supabase;
-    const result = await presence.rpc("get_chat_messages", {
+    const result = await callRpc(presence, "get_chat_messages", {
       p_channel_id: data.channel_id,
       p_character_id: data.character_id,
       p_limit: data.limit ?? 50,
@@ -146,7 +147,7 @@ export const updateCharacterPresence = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<PresenceResult> => {
     const presence = context.supabase;
     // Local/combate informados pelo cliente são ignorados pela RPC.
-    const result = await presence.rpc("update_character_presence", {
+    const result = await callRpc(presence, "update_character_presence", {
       p_character_id: data.character_id,
       p_location_id: null,
       p_combat_id: null,

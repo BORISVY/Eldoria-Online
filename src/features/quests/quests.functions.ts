@@ -1,6 +1,7 @@
 // Server functions de missões determinísticas. O cliente nunca informa
 // progresso: dono, nível, local, conclusão e recompensa são validados nas
 // RPCs SECURITY DEFINER e triggers do SQL 0012.
+import { callRpc } from "@/integrations/rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { QuestClaim, QuestList, QuestView } from "./database";
@@ -50,7 +51,7 @@ export const getQuests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(getQuestsSchema)
   .handler(async ({ data, context }): Promise<QuestListResult> => {
-    const result = await context.supabase.rpc("get_quests", {
+    const result = await callRpc(context.supabase, "get_quests", {
       p_character_id: data.character_id,
     });
     if (result.error || !result.data) {
@@ -67,7 +68,7 @@ export const acceptQuest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(questActionSchema)
   .handler(async ({ data, context }): Promise<QuestViewResult> => {
-    const result = await context.supabase.rpc("accept_quest", {
+    const result = await callRpc(context.supabase, "accept_quest", {
       p_character_id: data.character_id,
       p_quest_id: data.quest_id,
     });
@@ -85,7 +86,7 @@ export const abandonQuest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(questActionSchema)
   .handler(async ({ data, context }): Promise<QuestViewResult> => {
-    const result = await context.supabase.rpc("abandon_quest", {
+    const result = await callRpc(context.supabase, "abandon_quest", {
       p_character_id: data.character_id,
       p_quest_id: data.quest_id,
     });
@@ -103,7 +104,7 @@ export const claimQuest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(questActionSchema)
   .handler(async ({ data, context }): Promise<QuestClaimResult> => {
-    const result = await context.supabase.rpc("claim_quest", {
+    const result = await callRpc(context.supabase, "claim_quest", {
       p_character_id: data.character_id,
       p_quest_id: data.quest_id,
     });

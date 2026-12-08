@@ -2,6 +2,7 @@
 // `src/integrations/supabase/types.ts`
 // (docs/sql/0005_eldoria_economy_expanded.sql).
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { RpcReturns } from "@/integrations/rpc-returns";
 import type { Database, Tables } from "@/integrations/supabase/types";
 
 export type EconomyExpandedDatabase = Database;
