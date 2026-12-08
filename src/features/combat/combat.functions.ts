@@ -3,8 +3,9 @@
 // validados nas RPCs SECURITY DEFINER de docs/sql/0007_eldoria_combat_consolidation.sql.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import {
-  combatClient,
   type Combat,
   type CombatAction,
   type CombatLobby,
@@ -75,7 +76,7 @@ function rpcErrorReason(error: RpcError, fallback: string): string {
 }
 
 async function fetchState(
-  client: ReturnType<typeof combatClient>,
+  client: SupabaseClient<Database>,
   combatId: string,
 ): Promise<CombatStatePayload | null> {
   const result = await client.rpc("get_combat_state", { p_combat_id: combatId });
@@ -86,7 +87,7 @@ export const getCombatLobby = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(combatLobbySchema)
   .handler(async ({ data, context }): Promise<CombatLobbyResult> => {
-    const combat = combatClient(context.supabase as unknown);
+    const combat = context.supabase;
     const result = await combat.rpc("get_combat_lobby", {
       p_character_id: data.character_id,
     });
@@ -104,7 +105,7 @@ export const startCombat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(startCombatSchema)
   .handler(async ({ data, context }): Promise<StartCombatResult> => {
-    const combat = combatClient(context.supabase as unknown);
+    const combat = context.supabase;
     // Não consultamos o oponente em `characters`: a RLS só expõe personagens
     // próprios. Existência/local/dono são validados dentro da RPC.
     const result = await combat.rpc("start_combat", {
@@ -131,7 +132,7 @@ export const executeCombatAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(executeCombatActionSchema)
   .handler(async ({ data, context }): Promise<ExecuteCombatActionResult> => {
-    const combat = combatClient(context.supabase as unknown);
+    const combat = context.supabase;
     const result = await combat.rpc("execute_combat_action", {
       p_combat_id: data.combat_id,
       p_character_id: data.character_id,
@@ -158,7 +159,7 @@ export const getCombatState = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(combatStateSchema)
   .handler(async ({ data, context }): Promise<CombatStateResult> => {
-    const combat = combatClient(context.supabase as unknown);
+    const combat = context.supabase;
     const result = await combat.rpc("get_combat_state", {
       p_combat_id: data.combat_id,
     });

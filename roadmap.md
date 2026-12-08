@@ -60,7 +60,7 @@
 - [x] Link "Economia" na navegação.
 - [x] Testes unitários das regras de autorização.
 - [ ] Verificar no navegador: transferência persiste e saldo é atualizado.
-- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/economy/database.ts`.
+- [x] Sincronizar `src/integrations/supabase/types.ts` até o SQL 0008 e remover o cast de `src/features/economy/database.ts`.
 
 ## Fase 06 — Combate
 
@@ -74,7 +74,7 @@
 - [ ] Aplicar `docs/sql/0007_eldoria_combat_consolidation.sql` pelo Lovable/SQL editor.
 - [ ] Verificar com duas contas no mesmo local: desafiar, alternar turnos, curar, fugir/matar,
       vencedor gravado, reload retomando combate ativo e rejeição fora de turno/local.
-- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/combat/database.ts`.
+- [x] Sincronizar `src/integrations/supabase/types.ts` até o SQL 0008 e remover o cast de `src/features/combat/database.ts`.
 - [ ] Gerar recompensa transacional ao vencedor e bloquear movimento durante combate ativo.
 
 ## Fase 07 — Economia expandida
@@ -86,7 +86,7 @@
 - [x] Regras de autorização (recompensa própria, saldo, estoque, quantidade válida).
 - [x] Testes unitários das regras de autorização (10 casos).
 - [ ] Verificar no navegador: reclamar recompensa, comprar item de vendedor.
-- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/economy_expanded/database.ts`.
+- [x] Sincronizar `src/integrations/supabase/types.ts` até o SQL 0008 e remover o cast de `src/features/economy_expanded/database.ts`.
 
 ## Fase 08 — Presença em tempo real
 
@@ -106,7 +106,7 @@
 - [ ] Aplicar o SQL 0008 em produção e verificar de ponta a ponta com duas contas:
       enviar/receber mensagem, troca de local, presença online/offline e retomada.
       Até lá, chat/presença não devem ser tratados como concluídos em produção.
-- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/presence/database.ts`.
+- [x] Sincronizar `src/integrations/supabase/types.ts` até o SQL 0008 e remover o cast de `src/features/presence/database.ts`.
 
 ## Próxima fase
 

@@ -1,546 +1,1593 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "17.1"
-  }
+    PostgrestVersion: "17.1";
+  };
   public: {
     Tables: {
       character_classes: {
         Row: {
-          archetype: string
-          description: string
-          id: string
-          name: string
-        }
-        ComputedFields: never
+          archetype: string;
+          description: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
         Insert: {
-          archetype: string
-          description: string
-          id: string
-          name: string
-        }
+          archetype: string;
+          description: string;
+          id: string;
+          name: string;
+        };
         Update: {
-          archetype?: string
-          description?: string
-          id?: string
-          name?: string
-        }
-        Relationships: []
-      }
+          archetype?: string;
+          description?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      character_inventory: {
+        Row: {
+          acquired_at: string;
+          character_id: string;
+          equipped: boolean;
+          id: string;
+          item_id: string;
+          quantity: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          acquired_at?: string;
+          character_id: string;
+          equipped?: boolean;
+          id?: string;
+          item_id: string;
+          quantity?: number;
+        };
+        Update: {
+          acquired_at?: string;
+          character_id?: string;
+          equipped?: boolean;
+          id?: string;
+          item_id?: string;
+          quantity?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_inventory_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_inventory_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       character_locations: {
         Row: {
-          arrived_at: string
-          character_id: string
-          location_id: string
-          updated_at: string
-        }
-        ComputedFields: never
+          arrived_at: string;
+          character_id: string;
+          location_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          arrived_at?: string
-          character_id: string
-          location_id: string
-          updated_at?: string
-        }
+          arrived_at?: string;
+          character_id: string;
+          location_id: string;
+          updated_at?: string;
+        };
         Update: {
-          arrived_at?: string
-          character_id?: string
-          location_id?: string
-          updated_at?: string
-        }
+          arrived_at?: string;
+          character_id?: string;
+          location_id?: string;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "character_locations_character_id_fkey"
-            columns: ["character_id"]
-            isOneToOne: true
-            referencedRelation: "characters"
-            referencedColumns: ["id"]
+            foreignKeyName: "character_locations_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: true;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "character_locations_location_id_fkey"
-            columns: ["location_id"]
-            isOneToOne: false
-            referencedRelation: "locations"
-            referencedColumns: ["id"]
+            foreignKeyName: "character_locations_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
+      character_presence: {
+        Row: {
+          character_id: string;
+          combat_id: string | null;
+          last_seen_at: string;
+          location_id: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          combat_id?: string | null;
+          last_seen_at?: string;
+          location_id?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          character_id?: string;
+          combat_id?: string | null;
+          last_seen_at?: string;
+          location_id?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_presence_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: true;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_presence_combat_id_fkey";
+            columns: ["combat_id"];
+            isOneToOne: false;
+            referencedRelation: "combats";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_presence_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      character_transactions: {
+        Row: {
+          amount: number;
+          created_at: string;
+          from_character_id: string | null;
+          id: string;
+          item_id: string | null;
+          kind: string;
+          to_character_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount?: number;
+          created_at?: string;
+          from_character_id?: string | null;
+          id?: string;
+          item_id?: string | null;
+          kind: string;
+          to_character_id: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          from_character_id?: string | null;
+          id?: string;
+          item_id?: string | null;
+          kind?: string;
+          to_character_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_transactions_from_character_id_fkey";
+            columns: ["from_character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_transactions_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_transactions_to_character_id_fkey";
+            columns: ["to_character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       character_travel_log: {
         Row: {
-          character_id: string
-          from_location_id: string | null
-          id: number
-          to_location_id: string
-          travelled_at: string
-        }
-        ComputedFields: never
+          character_id: string;
+          from_location_id: string | null;
+          id: number;
+          to_location_id: string;
+          travelled_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          character_id: string
-          from_location_id?: string | null
-          id?: never
-          to_location_id: string
-          travelled_at?: string
-        }
+          character_id: string;
+          from_location_id?: string | null;
+          id?: never;
+          to_location_id: string;
+          travelled_at?: string;
+        };
         Update: {
-          character_id?: string
-          from_location_id?: string | null
-          id?: never
-          to_location_id?: string
-          travelled_at?: string
-        }
+          character_id?: string;
+          from_location_id?: string | null;
+          id?: never;
+          to_location_id?: string;
+          travelled_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "character_travel_log_character_id_fkey"
-            columns: ["character_id"]
-            isOneToOne: false
-            referencedRelation: "characters"
-            referencedColumns: ["id"]
+            foreignKeyName: "character_travel_log_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "character_travel_log_from_location_id_fkey"
-            columns: ["from_location_id"]
-            isOneToOne: false
-            referencedRelation: "locations"
-            referencedColumns: ["id"]
+            foreignKeyName: "character_travel_log_from_location_id_fkey";
+            columns: ["from_location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "character_travel_log_to_location_id_fkey"
-            columns: ["to_location_id"]
-            isOneToOne: false
-            referencedRelation: "locations"
-            referencedColumns: ["id"]
+            foreignKeyName: "character_travel_log_to_location_id_fkey";
+            columns: ["to_location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
+      character_wallets: {
+        Row: {
+          amount: number;
+          character_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount?: number;
+          character_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          character_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_wallets_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: true;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       characters: {
         Row: {
-          appearance: string
-          class_id: string
-          created_at: string
-          history: string
-          id: string
-          level: number
-          name: string
-          owner_id: string
-          race: string
-        }
-        ComputedFields: never
+          appearance: string;
+          class_id: string;
+          created_at: string;
+          history: string;
+          id: string;
+          level: number;
+          name: string;
+          owner_id: string;
+          race: string;
+        };
+        ComputedFields: never;
         Insert: {
-          appearance: string
-          class_id: string
-          created_at?: string
-          history?: string
-          id?: string
-          level?: number
-          name: string
-          owner_id: string
-          race: string
-        }
+          appearance: string;
+          class_id: string;
+          created_at?: string;
+          history?: string;
+          id?: string;
+          level?: number;
+          name: string;
+          owner_id: string;
+          race: string;
+        };
         Update: {
-          appearance?: string
-          class_id?: string
-          created_at?: string
-          history?: string
-          id?: string
-          level?: number
-          name?: string
-          owner_id?: string
-          race?: string
-        }
+          appearance?: string;
+          class_id?: string;
+          created_at?: string;
+          history?: string;
+          id?: string;
+          level?: number;
+          name?: string;
+          owner_id?: string;
+          race?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "characters_class_id_fkey"
-            columns: ["class_id"]
-            isOneToOne: false
-            referencedRelation: "character_classes"
-            referencedColumns: ["id"]
+            foreignKeyName: "characters_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "character_classes";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "characters_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            foreignKeyName: "characters_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
+      chat_channel_members: {
+        Row: {
+          channel_id: string;
+          character_id: string;
+          id: string;
+          joined_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel_id: string;
+          character_id: string;
+          id?: string;
+          joined_at?: string;
+        };
+        Update: {
+          channel_id?: string;
+          character_id?: string;
+          id?: string;
+          joined_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_channel_members_channel_id_fkey";
+            columns: ["channel_id"];
+            isOneToOne: false;
+            referencedRelation: "chat_channels";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_channel_members_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chat_channels: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          location_id: string | null;
+          name: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          location_id?: string | null;
+          name: string;
+          type?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          location_id?: string | null;
+          name?: string;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_channels_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_channels_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chat_messages: {
+        Row: {
+          channel_id: string;
+          character_id: string;
+          content: string;
+          created_at: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel_id: string;
+          character_id: string;
+          content: string;
+          created_at?: string;
+          id?: string;
+        };
+        Update: {
+          channel_id?: string;
+          character_id?: string;
+          content?: string;
+          created_at?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_channel_id_fkey";
+            columns: ["channel_id"];
+            isOneToOne: false;
+            referencedRelation: "chat_channels";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_messages_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      combat_actions: {
+        Row: {
+          action_type: string;
+          character_id: string;
+          combat_id: string;
+          created_at: string;
+          damage: number;
+          healed: number;
+          id: string;
+          round_number: number | null;
+          target_character_id: string | null;
+          turn_version: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action_type: string;
+          character_id: string;
+          combat_id: string;
+          created_at?: string;
+          damage?: number;
+          healed?: number;
+          id?: string;
+          round_number?: number | null;
+          target_character_id?: string | null;
+          turn_version?: number | null;
+        };
+        Update: {
+          action_type?: string;
+          character_id?: string;
+          combat_id?: string;
+          created_at?: string;
+          damage?: number;
+          healed?: number;
+          id?: string;
+          round_number?: number | null;
+          target_character_id?: string | null;
+          turn_version?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "combat_actions_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_actions_combat_id_fkey";
+            columns: ["combat_id"];
+            isOneToOne: false;
+            referencedRelation: "combats";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_actions_target_character_id_fkey";
+            columns: ["target_character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      combat_log: {
+        Row: {
+          combat_id: string;
+          created_at: string;
+          id: string;
+          message: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          combat_id: string;
+          created_at?: string;
+          id?: string;
+          message: string;
+        };
+        Update: {
+          combat_id?: string;
+          created_at?: string;
+          id?: string;
+          message?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "combat_log_combat_id_fkey";
+            columns: ["combat_id"];
+            isOneToOne: false;
+            referencedRelation: "combats";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      combat_loot: {
+        Row: {
+          combat_id: string;
+          created_at: string;
+          dropped_by_character_id: string;
+          id: string;
+          item_id: string;
+          quantity: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          combat_id: string;
+          created_at?: string;
+          dropped_by_character_id: string;
+          id?: string;
+          item_id: string;
+          quantity?: number;
+        };
+        Update: {
+          combat_id?: string;
+          created_at?: string;
+          dropped_by_character_id?: string;
+          id?: string;
+          item_id?: string;
+          quantity?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "combat_loot_combat_id_fkey";
+            columns: ["combat_id"];
+            isOneToOne: false;
+            referencedRelation: "combats";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_loot_dropped_by_character_id_fkey";
+            columns: ["dropped_by_character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_loot_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      combat_notifications: {
+        Row: {
+          character_id: string;
+          combat_id: string;
+          created_at: string;
+          id: string;
+          message: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          combat_id: string;
+          created_at?: string;
+          id?: string;
+          message: string;
+          type: string;
+        };
+        Update: {
+          character_id?: string;
+          combat_id?: string;
+          created_at?: string;
+          id?: string;
+          message?: string;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "combat_notifications_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_notifications_combat_id_fkey";
+            columns: ["combat_id"];
+            isOneToOne: false;
+            referencedRelation: "combats";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      combat_participants: {
+        Row: {
+          character_id: string;
+          character_name: string;
+          class_id: string;
+          combat_id: string;
+          current_hp: number;
+          id: string;
+          initiative: number;
+          is_alive: boolean;
+          is_fled: boolean;
+          joined_at: string;
+          level: number;
+          max_hp: number;
+          turn_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          character_name: string;
+          class_id: string;
+          combat_id: string;
+          current_hp: number;
+          id?: string;
+          initiative: number;
+          is_alive?: boolean;
+          is_fled?: boolean;
+          joined_at?: string;
+          level: number;
+          max_hp: number;
+          turn_order: number;
+        };
+        Update: {
+          character_id?: string;
+          character_name?: string;
+          class_id?: string;
+          combat_id?: string;
+          current_hp?: number;
+          id?: string;
+          initiative?: number;
+          is_alive?: boolean;
+          is_fled?: boolean;
+          joined_at?: string;
+          level?: number;
+          max_hp?: number;
+          turn_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "combat_participants_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_participants_combat_id_fkey";
+            columns: ["combat_id"];
+            isOneToOne: false;
+            referencedRelation: "combats";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      combat_rewards: {
+        Row: {
+          character_id: string;
+          claimed: boolean;
+          coins: number;
+          combat_id: string;
+          created_at: string;
+          id: string;
+          item_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          claimed?: boolean;
+          coins?: number;
+          combat_id: string;
+          created_at?: string;
+          id?: string;
+          item_id?: string | null;
+        };
+        Update: {
+          character_id?: string;
+          claimed?: boolean;
+          coins?: number;
+          combat_id?: string;
+          created_at?: string;
+          id?: string;
+          item_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "combat_rewards_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_rewards_combat_id_fkey";
+            columns: ["combat_id"];
+            isOneToOne: false;
+            referencedRelation: "combats";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_rewards_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      combats: {
+        Row: {
+          current_round: number;
+          current_turn_character_id: string | null;
+          ended_at: string | null;
+          id: string;
+          location_id: string;
+          started_at: string;
+          status: string;
+          updated_at: string;
+          version: number;
+          winner_character_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          current_round?: number;
+          current_turn_character_id?: string | null;
+          ended_at?: string | null;
+          id?: string;
+          location_id: string;
+          started_at?: string;
+          status?: string;
+          updated_at?: string;
+          version?: number;
+          winner_character_id?: string | null;
+        };
+        Update: {
+          current_round?: number;
+          current_turn_character_id?: string | null;
+          ended_at?: string | null;
+          id?: string;
+          location_id?: string;
+          started_at?: string;
+          status?: string;
+          updated_at?: string;
+          version?: number;
+          winner_character_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "combats_current_turn_character_id_fkey";
+            columns: ["current_turn_character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combats_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combats_winner_character_id_fkey";
+            columns: ["winner_character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       continents: {
         Row: {
-          created_at: string
-          description: string
-          id: string
-          name: string
-        }
-        ComputedFields: never
+          created_at: string;
+          description: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          description: string
-          id: string
-          name: string
-        }
+          created_at?: string;
+          description: string;
+          id: string;
+          name: string;
+        };
         Update: {
-          created_at?: string
-          description?: string
-          id?: string
-          name?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          description?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
       game_settings: {
         Row: {
-          key: string
-          value: number
-        }
-        ComputedFields: never
+          key: string;
+          value: number;
+        };
+        ComputedFields: never;
         Insert: {
-          key: string
-          value: number
-        }
+          key: string;
+          value: number;
+        };
         Update: {
-          key?: string
-          value?: number
-        }
-        Relationships: []
-      }
+          key?: string;
+          value?: number;
+        };
+        Relationships: [];
+      };
+      items: {
+        Row: {
+          created_at: string;
+          description: string;
+          id: string;
+          kind: string;
+          name: string;
+          value: number;
+          weight: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description: string;
+          id: string;
+          kind: string;
+          name: string;
+          value?: number;
+          weight?: number;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          id?: string;
+          kind?: string;
+          name?: string;
+          value?: number;
+          weight?: number;
+        };
+        Relationships: [];
+      };
       location_connections: {
         Row: {
-          created_at: string
-          from_id: string
-          id: string
-          requires_level: number
-          to_id: string
-          travel_minutes: number
-        }
-        ComputedFields: never
+          created_at: string;
+          from_id: string;
+          id: string;
+          requires_level: number;
+          to_id: string;
+          travel_minutes: number;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          from_id: string
-          id?: string
-          requires_level?: number
-          to_id: string
-          travel_minutes?: number
-        }
+          created_at?: string;
+          from_id: string;
+          id?: string;
+          requires_level?: number;
+          to_id: string;
+          travel_minutes?: number;
+        };
         Update: {
-          created_at?: string
-          from_id?: string
-          id?: string
-          requires_level?: number
-          to_id?: string
-          travel_minutes?: number
-        }
+          created_at?: string;
+          from_id?: string;
+          id?: string;
+          requires_level?: number;
+          to_id?: string;
+          travel_minutes?: number;
+        };
         Relationships: [
           {
-            foreignKeyName: "location_connections_from_id_fkey"
-            columns: ["from_id"]
-            isOneToOne: false
-            referencedRelation: "locations"
-            referencedColumns: ["id"]
+            foreignKeyName: "location_connections_from_id_fkey";
+            columns: ["from_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "location_connections_to_id_fkey"
-            columns: ["to_id"]
-            isOneToOne: false
-            referencedRelation: "locations"
-            referencedColumns: ["id"]
+            foreignKeyName: "location_connections_to_id_fkey";
+            columns: ["to_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       locations: {
         Row: {
-          created_at: string
-          description: string
-          hint: string
-          id: string
-          kind: string
-          map_x: number
-          map_y: number
-          name: string
-          region_id: string
-          safe: boolean
-        }
-        ComputedFields: never
+          created_at: string;
+          description: string;
+          hint: string;
+          id: string;
+          kind: string;
+          map_x: number;
+          map_y: number;
+          name: string;
+          region_id: string;
+          safe: boolean;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          description: string
-          hint?: string
-          id: string
-          kind: string
-          map_x: number
-          map_y: number
-          name: string
-          region_id: string
-          safe?: boolean
-        }
+          created_at?: string;
+          description: string;
+          hint?: string;
+          id: string;
+          kind: string;
+          map_x: number;
+          map_y: number;
+          name: string;
+          region_id: string;
+          safe?: boolean;
+        };
         Update: {
-          created_at?: string
-          description?: string
-          hint?: string
-          id?: string
-          kind?: string
-          map_x?: number
-          map_y?: number
-          name?: string
-          region_id?: string
-          safe?: boolean
-        }
+          created_at?: string;
+          description?: string;
+          hint?: string;
+          id?: string;
+          kind?: string;
+          map_x?: number;
+          map_y?: number;
+          name?: string;
+          region_id?: string;
+          safe?: boolean;
+        };
         Relationships: [
           {
-            foreignKeyName: "locations_region_id_fkey"
-            columns: ["region_id"]
-            isOneToOne: false
-            referencedRelation: "regions"
-            referencedColumns: ["id"]
+            foreignKeyName: "locations_region_id_fkey";
+            columns: ["region_id"];
+            isOneToOne: false;
+            referencedRelation: "regions";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
+      npc_vendors: {
+        Row: {
+          created_at: string;
+          description: string;
+          id: string;
+          location_id: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description: string;
+          id?: string;
+          location_id: string;
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          id?: string;
+          location_id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "npc_vendors_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
-          avatar_key: string
-          created_at: string
-          display_name: string
-          id: string
-        }
-        ComputedFields: never
+          avatar_key: string;
+          created_at: string;
+          display_name: string;
+          id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          avatar_key?: string
-          created_at?: string
-          display_name?: string
-          id: string
-        }
+          avatar_key?: string;
+          created_at?: string;
+          display_name?: string;
+          id: string;
+        };
         Update: {
-          avatar_key?: string
-          created_at?: string
-          display_name?: string
-          id?: string
-        }
-        Relationships: []
-      }
+          avatar_key?: string;
+          created_at?: string;
+          display_name?: string;
+          id?: string;
+        };
+        Relationships: [];
+      };
       regions: {
         Row: {
-          continent_id: string
-          created_at: string
-          danger_level: number
-          description: string
-          id: string
-          name: string
-        }
-        ComputedFields: never
+          continent_id: string;
+          created_at: string;
+          danger_level: number;
+          description: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
         Insert: {
-          continent_id: string
-          created_at?: string
-          danger_level?: number
-          description: string
-          id: string
-          name: string
-        }
+          continent_id: string;
+          created_at?: string;
+          danger_level?: number;
+          description: string;
+          id: string;
+          name: string;
+        };
         Update: {
-          continent_id?: string
-          created_at?: string
-          danger_level?: number
-          description?: string
-          id?: string
-          name?: string
-        }
+          continent_id?: string;
+          created_at?: string;
+          danger_level?: number;
+          description?: string;
+          id?: string;
+          name?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "regions_continent_id_fkey"
-            columns: ["continent_id"]
-            isOneToOne: false
-            referencedRelation: "continents"
-            referencedColumns: ["id"]
+            foreignKeyName: "regions_continent_id_fkey";
+            columns: ["continent_id"];
+            isOneToOne: false;
+            referencedRelation: "continents";
+            referencedColumns: ["id"];
           },
-        ]
-      }
-    }
+        ];
+      };
+      vendor_items: {
+        Row: {
+          created_at: string;
+          id: string;
+          item_id: string;
+          price: number;
+          stock: number;
+          vendor_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          item_id: string;
+          price?: number;
+          stock?: number;
+          vendor_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          item_id?: string;
+          price?: number;
+          stock?: number;
+          vendor_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "vendor_items_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vendor_items_vendor_id_fkey";
+            columns: ["vendor_id"];
+            isOneToOne: false;
+            referencedRelation: "npc_vendors";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
+      add_coins: {
+        Args: { p_amount: number; p_character_id: string };
+        Returns: {
+          amount: number;
+          character_id: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "character_wallets";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      chat_channel_member_for_current_user: {
+        Args: { p_channel_id: string };
+        Returns: boolean;
+      };
+      claim_combat_reward: {
+        Args: { p_character_id: string; p_reward_id: string };
+        Returns: {
+          character_id: string;
+          claimed: boolean;
+          coins: number;
+          combat_id: string;
+          created_at: string;
+          id: string;
+          item_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "combat_rewards";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       create_character: {
         Args: {
-          p_appearance: string
-          p_class_id: string
-          p_history?: string
-          p_name: string
-          p_race: string
-        }
+          p_appearance: string;
+          p_class_id: string;
+          p_history?: string;
+          p_name: string;
+          p_race: string;
+        };
         Returns: {
-          appearance: string
-          class_id: string
-          created_at: string
-          history: string
-          id: string
-          level: number
-          name: string
-          owner_id: string
-          race: string
-        }
+          appearance: string;
+          class_id: string;
+          created_at: string;
+          history: string;
+          id: string;
+          level: number;
+          name: string;
+          owner_id: string;
+          race: string;
+        };
         SetofOptions: {
-          from: "*"
-          to: "characters"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
+          from: "*";
+          to: "characters";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      eldoria_combat_max_hp: {
+        Args: { p_class_id: string; p_level: number };
+        Returns: number;
+      };
+      execute_combat_action: {
+        Args: {
+          p_action_type: string;
+          p_character_id: string;
+          p_combat_id: string;
+          p_expected_version?: number | null;
+          p_target_character_id: string | null;
+        };
+        Returns: {
+          action_type: string;
+          character_id: string;
+          combat_id: string;
+          created_at: string;
+          damage: number;
+          healed: number;
+          id: string;
+          round_number: number | null;
+          target_character_id: string | null;
+          turn_version: number | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "combat_actions";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      get_chat_messages: {
+        Args: { p_channel_id: string; p_character_id: string; p_limit?: number };
+        Returns: {
+          channel_id: string;
+          character_id: string;
+          character_name: string;
+          content: string;
+          created_at: string;
+          id: string;
+        }[];
+      };
+      get_combat_lobby: {
+        Args: { p_character_id: string };
+        Returns: {
+          active_combat_id: string | null;
+          character: {
+            class_id: string;
+            id: string;
+            level: number;
+            location_id: string | null;
+            location_name: string | null;
+            name: string;
+          };
+          opponents: {
+            class_id: string;
+            id: string;
+            level: number;
+            name: string;
+          }[];
+        };
+      };
+      get_combat_state: {
+        Args: { p_combat_id: string };
+        Returns: {
+          actions: {
+            action_type: string;
+            character_id: string;
+            combat_id: string;
+            created_at: string;
+            damage: number;
+            healed: number;
+            id: string;
+            round_number: number | null;
+            target_character_id: string | null;
+            turn_version: number | null;
+          }[];
+          combat: {
+            current_round: number;
+            current_turn_character_id: string | null;
+            ended_at: string | null;
+            id: string;
+            location_id: string;
+            started_at: string;
+            status: string;
+            updated_at: string;
+            version: number;
+            winner_character_id: string | null;
+            location_name: string | null;
+          };
+          logs: {
+            combat_id: string;
+            created_at: string;
+            id: string;
+            message: string;
+          }[];
+          participants: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            combat_id: string;
+            current_hp: number;
+            id: string;
+            initiative: number;
+            is_alive: boolean;
+            is_fled: boolean;
+            joined_at: string;
+            level: number;
+            max_hp: number;
+            turn_order: number;
+          }[];
+        };
+      };
+      is_combat_participant_owner: {
+        Args: { p_combat_id: string };
+        Returns: boolean;
+      };
+      join_local_chat: {
+        Args: { p_character_id: string; p_limit?: number };
+        Returns: {
+          channel: {
+            id: string;
+            location_id: string;
+            name: string;
+            type: "location";
+          };
+          character: {
+            class_id: string;
+            id: string;
+            level: number;
+            name: string;
+          };
+          location: {
+            id: string;
+            name: string;
+          };
+          messages: {
+            channel_id: string;
+            character_id: string;
+            character_name: string;
+            content: string;
+            created_at: string;
+            id: string;
+          }[];
+          present: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            is_self: boolean;
+            last_seen_at: string | null;
+            level: number;
+            status: "idle" | "in_combat" | "offline" | "online";
+          }[];
+          server_time: string;
+        };
+      };
+      leave_local_chat: {
+        Args: { p_character_id: string };
+        Returns: {
+          character_id: string;
+          combat_id: string | null;
+          last_seen_at: string;
+          location_id: string | null;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "character_presence";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       move_character: {
-        Args: { p_character_id: string; p_location_id: string }
+        Args: { p_character_id: string; p_location_id: string };
         Returns: {
-          arrived_at: string
-          character_id: string
-          location_id: string
-          updated_at: string
-        }
+          arrived_at: string;
+          character_id: string;
+          location_id: string;
+          updated_at: string;
+        };
         SetofOptions: {
-          from: "*"
-          to: "character_locations"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
-      world_population: {
-        Args: Record<PropertyKey, never>
+          from: "*";
+          to: "character_locations";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      purchase_from_vendor: {
+        Args: { p_character_id: string; p_quantity: number; p_vendor_item_id: string };
         Returns: {
-          adventurers: number
-          location_id: string
-        }[]
-      }
-    }
+          amount: number;
+          character_id: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "character_wallets";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      send_chat_message: {
+        Args: { p_channel_id: string; p_character_id: string; p_content: string };
+        Returns: {
+          channel_id: string;
+          character_id: string;
+          character_name: string;
+          content: string;
+          created_at: string;
+          id: string;
+        };
+      };
+      start_combat: {
+        Args: {
+          p_character_id: string;
+          p_location_id: string | null;
+          p_opponent_character_id: string;
+        };
+        Returns: {
+          current_round: number;
+          current_turn_character_id: string | null;
+          ended_at: string | null;
+          id: string;
+          location_id: string;
+          started_at: string;
+          status: string;
+          updated_at: string;
+          version: number;
+          winner_character_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "combats";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      transfer_coins: {
+        Args: { p_amount: number; p_from_character_id: string; p_to_character_id: string };
+        Returns: {
+          amount: number;
+          character_id: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "character_wallets";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      update_character_presence: {
+        Args: {
+          p_character_id: string;
+          p_combat_id: string | null;
+          p_location_id: string | null;
+          p_status: string;
+        };
+        Returns: {
+          character_id: string;
+          combat_id: string | null;
+          last_seen_at: string;
+          location_id: string | null;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "character_presence";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      world_population: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          adventurers: number;
+          location_id: string;
+        }[];
+      };
+    };
     Enums: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
     Enums: {},
   },
-} as const
+} as const;

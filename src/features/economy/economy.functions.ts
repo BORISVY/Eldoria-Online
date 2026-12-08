@@ -2,7 +2,6 @@
 // Toda validação de estado e escrita no banco acontece aqui, nunca no cliente.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { economyClient } from "./database";
 import { transferSchema, addCoinsSchema } from "./schema";
 import { authorizeTransfer, authorizeAddCoins } from "./rules";
 import { z } from "zod";
@@ -46,7 +45,7 @@ export const getWallet = createServerFn({ method: "GET" })
     }),
   )
   .handler(async ({ data, context }) => {
-    const economy = economyClient(context.supabase);
+    const economy = context.supabase;
 
     const [wallet, character] = await Promise.all([
       economy.from("character_wallets").select("*").eq("character_id", data.character_id).single(),
@@ -81,7 +80,7 @@ export const getInventory = createServerFn({ method: "GET" })
     }),
   )
   .handler(async ({ data, context }) => {
-    const economy = economyClient(context.supabase);
+    const economy = context.supabase;
 
     const [character, inventory] = await Promise.all([
       context.supabase
@@ -109,18 +108,12 @@ export const getInventory = createServerFn({ method: "GET" })
     }
 
     const items = (inventory.data ?? []).map((row) => ({
-      item: ((row as unknown as Record<string, unknown>)["items"] ?? {
+      item: row.items ?? {
         id: "",
         name: "",
         description: "",
         kind: "outro",
         value: 0,
-      }) as {
-        id: string;
-        name: string;
-        description: string;
-        kind: string;
-        value: number;
       },
       quantity: row.quantity,
       equipped: row.equipped,
@@ -138,7 +131,7 @@ export const getTransactions = createServerFn({ method: "GET" })
     }),
   )
   .handler(async ({ data, context }) => {
-    const economy = economyClient(context.supabase);
+    const economy = context.supabase;
 
     const [character, transactions] = await Promise.all([
       context.supabase
@@ -184,7 +177,7 @@ export const transferCoins = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(transferSchema)
   .handler(async ({ data, context }) => {
-    const economy = economyClient(context.supabase);
+    const economy = context.supabase;
 
     const [fromWallet, fromCharacter, toCharacter] = await Promise.all([
       economy
@@ -270,7 +263,7 @@ export const addCoins = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(addCoinsSchema)
   .handler(async ({ data, context }) => {
-    const economy = economyClient(context.supabase);
+    const economy = context.supabase;
 
     const character = await context.supabase
       .from("characters")

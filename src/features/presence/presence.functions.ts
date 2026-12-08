@@ -4,12 +4,7 @@
 // docs/sql/0008_eldoria_chat_presence_consolidation.sql.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  presenceClient,
-  type CharacterPresence,
-  type ChatMessageView,
-  type LocalChatState,
-} from "./database";
+import { type CharacterPresence, type ChatMessageView, type LocalChatState } from "./database";
 import {
   getCharacterPresenceSchema,
   getChatMessagesSchema,
@@ -72,7 +67,7 @@ export const joinLocalChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(joinLocalChatSchema)
   .handler(async ({ data, context }): Promise<LocalChatResult> => {
-    const presence = presenceClient(context.supabase as unknown);
+    const presence = context.supabase;
     const result = await presence.rpc("join_local_chat", {
       p_character_id: data.character_id,
       p_limit: data.limit ?? 50,
@@ -91,7 +86,7 @@ export const leaveLocalChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(leaveLocalChatSchema)
   .handler(async ({ data, context }): Promise<PresenceResult> => {
-    const presence = presenceClient(context.supabase as unknown);
+    const presence = context.supabase;
     const result = await presence.rpc("leave_local_chat", {
       p_character_id: data.character_id,
     });
@@ -109,7 +104,7 @@ export const sendChatMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(sendChatMessageSchema)
   .handler(async ({ data, context }): Promise<SendMessageResult> => {
-    const presence = presenceClient(context.supabase as unknown);
+    const presence = context.supabase;
     const result = await presence.rpc("send_chat_message", {
       p_channel_id: data.channel_id,
       p_character_id: data.character_id,
@@ -129,7 +124,7 @@ export const getChatMessages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(getChatMessagesSchema)
   .handler(async ({ data, context }): Promise<MessagesResult> => {
-    const presence = presenceClient(context.supabase as unknown);
+    const presence = context.supabase;
     const result = await presence.rpc("get_chat_messages", {
       p_channel_id: data.channel_id,
       p_character_id: data.character_id,
@@ -149,7 +144,7 @@ export const updateCharacterPresence = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(updateCharacterPresenceSchema)
   .handler(async ({ data, context }): Promise<PresenceResult> => {
-    const presence = presenceClient(context.supabase as unknown);
+    const presence = context.supabase;
     // Local/combate informados pelo cliente são ignorados pela RPC.
     const result = await presence.rpc("update_character_presence", {
       p_character_id: data.character_id,
@@ -171,7 +166,7 @@ export const getCharacterPresence = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(getCharacterPresenceSchema)
   .handler(async ({ data, context }): Promise<PresenceResult> => {
-    const presence = presenceClient(context.supabase as unknown);
+    const presence = context.supabase;
     const [ownership, presenceRow] = await Promise.all([
       context.supabase
         .from("characters")

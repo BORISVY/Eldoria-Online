@@ -2,7 +2,6 @@
 // Toda validação de estado e escrita no banco acontece aqui, nunca no cliente.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { economyExpandedClient } from "./database";
 import { claimCombatRewardSchema, purchaseFromVendorSchema } from "./schema";
 import { authorizeClaimReward, authorizePurchase } from "./rules";
 import { z } from "zod";
@@ -58,7 +57,7 @@ export const claimCombatReward = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(claimCombatRewardSchema)
   .handler(async ({ data, context }) => {
-    const economy = economyExpandedClient(context.supabase as unknown);
+    const economy = context.supabase;
 
     const [character, reward] = await Promise.all([
       context.supabase
@@ -121,7 +120,7 @@ export const purchaseFromVendor = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(purchaseFromVendorSchema)
   .handler(async ({ data, context }) => {
-    const economy = economyExpandedClient(context.supabase as unknown);
+    const economy = context.supabase;
 
     const [character, vendorItem, wallet] = await Promise.all([
       context.supabase
@@ -192,7 +191,7 @@ export const getCombatRewards = createServerFn({ method: "GET" })
     }),
   )
   .handler(async ({ data, context }) => {
-    const economy = economyExpandedClient(context.supabase as unknown);
+    const economy = context.supabase;
 
     const [character, rewards] = await Promise.all([
       context.supabase
@@ -237,7 +236,7 @@ export const getCombatRewards = createServerFn({ method: "GET" })
 export const getNpcVendors = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const economy = economyExpandedClient(context.supabase as unknown);
+    const economy = context.supabase;
 
     const [vendors, vendorItems] = await Promise.all([
       economy.from("npc_vendors").select("*").order("name"),
