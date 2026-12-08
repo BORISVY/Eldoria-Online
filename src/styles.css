@@ -437,3 +437,47 @@
 /* Atributos, progressão e monstros PvE */
 .combat-progression { color:var(--muted-foreground); font-size:13px; margin:-4px 0 16px; }
 .combat-monsters-title { margin-top:20px; }
+
+/* Campanhas independentes com mestre humano */
+.campaign-layout { display:grid; grid-template-columns:minmax(320px,460px) minmax(0,1fr); gap:20px; align-items:start; }
+.campaign-side { display:grid; gap:20px; min-width:0; }
+.campaign-panel { border:1px solid var(--border); border-radius:6px; padding:20px; background:var(--card); min-width:0; }
+.campaign-panel-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.campaign-panel-header svg { color:var(--primary); }
+.campaign-panel-header h3,.campaign-detail h3 { margin:0; font-size:20px; color:var(--foreground); }
+.campaign-form { display:grid; gap:14px; }
+.campaign-form label { display:grid; gap:7px; font-size:12px; color:var(--muted-foreground); }
+.campaign-form textarea { min-height:110px; padding:11px 12px; border:1px solid var(--input); border-radius:4px; background:var(--background); color:var(--foreground); resize:vertical; }
+.campaign-form select { height:40px; padding:0 10px; border:1px solid var(--input); border-radius:4px; background:var(--background); color:var(--foreground); }
+.campaign-form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.campaign-check { display:flex!important; grid-template-columns:auto 1fr; align-items:center; }
+.campaign-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.campaign-card { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; border:1px solid var(--border); border-radius:4px; padding:12px; background:var(--background); }
+.campaign-card > div:first-child { display:grid; gap:4px; min-width:0; }
+.campaign-card strong { color:var(--foreground); overflow-wrap:anywhere; }
+.campaign-card small { color:var(--muted-foreground); line-height:1.5; }
+.campaign-card p { margin:0; font-size:13px; line-height:1.6; color:var(--muted-foreground); overflow-wrap:anywhere; }
+.campaign-actions { display:flex; flex-wrap:wrap; gap:8px; flex-shrink:0; }
+.campaign-empty { font-size:13px; color:var(--muted-foreground); line-height:1.7; }
+.campaign-empty-detail { text-align:center; padding:45px 20px; color:var(--muted-foreground); }
+.campaign-empty-detail svg { color:var(--primary); margin:0 auto 14px; }
+.campaign-detail-header { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:16px; }
+.campaign-detail-header p { color:var(--muted-foreground); line-height:1.7; overflow-wrap:anywhere; }
+.campaign-detail-header small { color:var(--muted-foreground); }
+.campaign-master-controls,.campaign-members,.campaign-timeline { border-bottom:1px solid var(--border); padding-bottom:18px; margin-bottom:18px; display:grid; gap:12px; }
+.campaign-master-controls h4,.campaign-members h4,.campaign-timeline h4,.campaign-form h4 { margin:0; color:var(--foreground); }
+.campaign-invite-form { display:flex; gap:8px; }
+.campaign-invite-form input { flex:1; }
+.campaign-event-list { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+.campaign-event { display:grid; gap:6px; border:1px solid var(--border); border-left:3px solid var(--border); border-radius:4px; padding:13px 14px; background:var(--background); }
+.campaign-event-narration { border-left-color:var(--primary); }
+.campaign-event-action { border-left-color:var(--muted-foreground); }
+.campaign-event strong { color:var(--foreground); }
+.campaign-event p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.75; color:var(--foreground); }
+.campaign-event time { font-size:11px; color:var(--muted-foreground); }
+@media (max-width:980px) { .campaign-layout { grid-template-columns:1fr; } }
+@media (max-width:600px) {
+  .campaign-form-row { grid-template-columns:1fr; }
+  .campaign-card,.campaign-detail-header { flex-direction:column; }
+  .campaign-invite-form { flex-direction:column; }
+}

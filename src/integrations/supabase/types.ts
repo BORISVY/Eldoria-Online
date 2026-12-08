@@ -8,6 +8,171 @@ export type Database = {
   };
   public: {
     Tables: {
+      campaign_events: {
+        Row: {
+          actor_character_id: string;
+          campaign_id: string;
+          content: string;
+          created_at: string;
+          event_type: string;
+          id: string;
+          metadata: Json;
+          sequence: number;
+          title: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_character_id: string;
+          campaign_id: string;
+          content: string;
+          created_at?: string;
+          event_type: string;
+          id?: string;
+          metadata?: Json;
+          sequence?: never;
+          title?: string | null;
+        };
+        Update: {
+          actor_character_id?: string;
+          campaign_id?: string;
+          content?: string;
+          created_at?: string;
+          event_type?: string;
+          id?: string;
+          metadata?: Json;
+          sequence?: never;
+          title?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campaign_events_actor_character_id_fkey";
+            columns: ["actor_character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campaign_events_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      campaign_members: {
+        Row: {
+          campaign_id: string;
+          character_id: string;
+          created_at: string;
+          invited_by_character_id: string | null;
+          joined_at: string | null;
+          role: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          campaign_id: string;
+          character_id: string;
+          created_at?: string;
+          invited_by_character_id?: string | null;
+          joined_at?: string | null;
+          role: string;
+          status: string;
+          updated_at?: string;
+        };
+        Update: {
+          campaign_id?: string;
+          character_id?: string;
+          created_at?: string;
+          invited_by_character_id?: string | null;
+          joined_at?: string | null;
+          role?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campaign_members_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campaign_members_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campaign_members_invited_by_character_id_fkey";
+            columns: ["invited_by_character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      campaigns: {
+        Row: {
+          campaign_type: string;
+          created_at: string;
+          description: string;
+          id: string;
+          join_policy: string;
+          master_character_id: string;
+          max_players: number;
+          rules: Json;
+          rules_version: number;
+          status: string;
+          title: string;
+          updated_at: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          campaign_type?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          join_policy?: string;
+          master_character_id: string;
+          max_players?: number;
+          rules?: Json;
+          rules_version?: number;
+          status?: string;
+          title: string;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Update: {
+          campaign_type?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          join_policy?: string;
+          master_character_id?: string;
+          max_players?: number;
+          rules?: Json;
+          rules_version?: number;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_master_character_id_fkey";
+            columns: ["master_character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       character_attributes: {
         Row: {
           character_id: string;
@@ -1371,6 +1536,563 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      campaign_active_member_for_current_user: {
+        Args: { p_campaign_id: string };
+        Returns: boolean;
+      };
+      campaign_visible_for_current_user: {
+        Args: { p_campaign_id: string };
+        Returns: boolean;
+      };
+      create_campaign: {
+        Args: {
+          p_character_id: string;
+          p_description?: string;
+          p_join_policy?: string;
+          p_max_players?: number;
+          p_rules?: Json;
+          p_title: string;
+          p_visibility?: string;
+        };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
+      get_campaign: {
+        Args: { p_campaign_id: string; p_character_id: string };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
+      invite_campaign_member: {
+        Args: {
+          p_campaign_id: string;
+          p_character_id: string;
+          p_master_character_id: string;
+        };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
+      leave_campaign: {
+        Args: { p_campaign_id: string; p_character_id: string };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
+      list_campaigns: {
+        Args: { p_character_id: string };
+        Returns: {
+          mine: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          }[];
+          public_open: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          }[];
+        };
+      };
+      publish_campaign_event: {
+        Args: {
+          p_campaign_id: string;
+          p_character_id: string;
+          p_content: string;
+          p_event_type: string;
+          p_title: string | null;
+        };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
+      remove_campaign_member: {
+        Args: {
+          p_campaign_id: string;
+          p_character_id: string;
+          p_master_character_id: string;
+        };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
+      request_join_campaign: {
+        Args: { p_campaign_id: string; p_character_id: string };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
+      respond_campaign_invite: {
+        Args: { p_accept: boolean; p_campaign_id: string; p_character_id: string };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
+      review_campaign_member: {
+        Args: {
+          p_approve: boolean;
+          p_campaign_id: string;
+          p_character_id: string;
+          p_master_character_id: string;
+        };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
+      search_campaign_invite_candidates: {
+        Args: {
+          p_campaign_id: string;
+          p_master_character_id: string;
+          p_query: string;
+        };
+        Returns: {
+          character_id: string;
+          character_name: string;
+          class_id: string;
+          level: number;
+        }[];
+      };
+      set_campaign_status: {
+        Args: {
+          p_campaign_id: string;
+          p_master_character_id: string;
+          p_status: string;
+        };
+        Returns: {
+          campaign: {
+            active_member_count: number;
+            campaign_type: string;
+            created_at: string;
+            description: string;
+            id: string;
+            join_policy: string;
+            master_character_id: string;
+            master_name: string;
+            max_players: number;
+            my_role: string | null;
+            my_status: string | null;
+            pending_member_count: number;
+            rules: Json;
+            rules_version: number;
+            status: string;
+            title: string;
+            updated_at: string;
+            visibility: string;
+          };
+          events: {
+            actor_character_id: string;
+            actor_name: string;
+            campaign_id: string;
+            content: string;
+            created_at: string;
+            event_type: string;
+            id: string;
+            metadata: Json;
+            sequence: number;
+            title: string | null;
+          }[];
+          members: {
+            character_id: string;
+            character_name: string;
+            class_id: string;
+            joined_at: string | null;
+            level: number;
+            role: string;
+            status: string;
+          }[];
+        };
+      };
       add_coins: {
         Args: { p_amount: number; p_character_id: string };
         Returns: {

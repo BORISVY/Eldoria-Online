@@ -131,8 +131,24 @@
 - [ ] Aplicar `docs/sql/0010_eldoria_attributes_progression_monsters.sql` e
       verificar PvE/PvP, XP único, fuga sem XP e level up em produção.
 
+## Fase 10 — Campanhas independentes com mestre humano
+
+- [x] Modelo `campaigns`/`campaign_members`/`campaign_events`, regras v1
+      validadas, convites, aprovação, entrada aberta, remoção/saída e status.
+- [x] Eventos narrativos append-only isolados do mundo oficial; somente
+      membros ativos leem a linha do tempo e escrita direta é revogada.
+- [x] Rota `/campaigns` com criação, listas, detalhe, membros, timeline,
+      narração do mestre, ações de jogadores e controles do mestre.
+- [x] Testes de permissões/status e `types.ts` atualizado até o SQL 0011
+      (`docs/campanhas-mestre-humano.md`).
+- [ ] Aplicar `docs/sql/0011_eldoria_campaigns_human_master.sql` e verificar
+      com duas contas: convite, aprovação, privacidade, narração/ação,
+      pausa/conclusão, remoção e isolamento do mundo oficial.
+
 ## Próxima fase
 
-- [ ] Concluir a verificação de chat/presença em produção antes de expandir sistemas.
-- [ ] Depois: campanhas/mestres e Eldoria AI Engine independente (NVIDIA NIM/Ollama, fallback
+- [ ] Concluir verificações em produção das consolidações anteriores.
+- [ ] Depois: Eldoria AI Engine independente (NVIDIA NIM/Ollama, fallback
       determinístico, sem Lovable AI em runtime e sem fallback pago automático).
+      Campanhas integradas/IA só via eventos propostos, permissão, validação
+      do backend e auditoria.
