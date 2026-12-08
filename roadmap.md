@@ -86,6 +86,19 @@
 - [ ] Verificar no navegador: reclamar recompensa, comprar item de vendedor.
 - [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/economy_expanded/database.ts`.
 
+## Fase 08 — Presença em tempo real
+
+- [x] Schema: `chat_channels`, `chat_channel_members`, `chat_messages`, `character_presence`, `combat_notifications` (`docs/sql/0006_eldoria_presence.sql`).
+- [x] Função transacional `send_chat_message` (valida membresia e propriedade).
+- [x] Função transacional `update_character_presence` (upsert de status/local/combate).
+- [x] Server functions `sendChatMessage`, `updateCharacterPresence`, `getChatMessages`, `getCharacterPresence`.
+- [x] Regras de autorização (membro do canal, propriedade do personagem).
+- [x] Rota `/chat` com seletor de personagem, painel de chat e status de presença.
+- [x] Link "Chat" na navegação.
+- [x] Testes unitários das regras de autorização (8 casos).
+- [ ] Verificar no navegador: enviar mensagem, atualizar presença.
+- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/presence/database.ts`.
+
 ## Próxima fase
 
-- [ ] Fase 08 — Presença em tempo real: canais privados, atualização de posição ao vivo e notificações de combate.
+- [ ] Fase 09 — IA e comandos avançados: integração com a Eldoria AI Engine (NVIDIA NIM/Ollama) para comandos de texto avançados e NPCs inteligentes.

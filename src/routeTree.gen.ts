@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedCharactersRouteImport } from './routes/_authenticated/characters'
+import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedCombatRouteImport } from './routes/_authenticated/combat'
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
 import { Route as AuthenticatedEconomyRouteImport } from './routes/_authenticated/economy'
@@ -44,6 +45,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const AuthenticatedCharactersRoute = AuthenticatedCharactersRouteImport.update({
   id: '/characters',
   path: '/characters',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCombatRoute = AuthenticatedCombatRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/characters': typeof AuthenticatedCharactersRoute
+  '/chat': typeof AuthenticatedChatRoute
   '/combat': typeof AuthenticatedCombatRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/economy': typeof AuthenticatedEconomyRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/characters': typeof AuthenticatedCharactersRoute
+  '/chat': typeof AuthenticatedChatRoute
   '/combat': typeof AuthenticatedCombatRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/economy': typeof AuthenticatedEconomyRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/characters': typeof AuthenticatedCharactersRoute
+  '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/combat': typeof AuthenticatedCombatRoute
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
   '/_authenticated/economy': typeof AuthenticatedEconomyRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/characters'
+    | '/chat'
     | '/combat'
     | '/commands'
     | '/economy'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/characters'
+    | '/chat'
     | '/combat'
     | '/commands'
     | '/economy'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/_authenticated/characters'
+    | '/_authenticated/chat'
     | '/_authenticated/combat'
     | '/_authenticated/commands'
     | '/_authenticated/economy'
@@ -210,6 +222,13 @@ declare module '@tanstack/react-router' {
       path: '/characters'
       fullPath: '/characters'
       preLoaderRoute: typeof AuthenticatedCharactersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/chat': {
+      id: '/_authenticated/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof AuthenticatedChatRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/combat': {
@@ -266,6 +285,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCharactersRoute: typeof AuthenticatedCharactersRoute
+  AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedCombatRoute: typeof AuthenticatedCombatRoute
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
   AuthenticatedEconomyRoute: typeof AuthenticatedEconomyRoute
@@ -277,6 +297,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCharactersRoute: AuthenticatedCharactersRoute,
+  AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedCombatRoute: AuthenticatedCombatRoute,
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
   AuthenticatedEconomyRoute: AuthenticatedEconomyRoute,
