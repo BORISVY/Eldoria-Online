@@ -62,6 +62,19 @@
 - [ ] Verificar no navegador: transferência persiste e saldo é atualizado.
 - [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/economy/database.ts`.
 
+## Fase 06 — Combate
+
+- [x] Schema de combate: `combats`, `combat_participants`, `combat_actions`, `combat_log` (`docs/sql/0004_eldoria_combat.sql`).
+- [x] Função transacional `start_combat` (iniciativa aleatória, participantes, log de início).
+- [x] Função transacional `execute_combat_action` (ataque, cura, fuga; valida turno, dano, fim de combate).
+- [x] Server functions `startCombat`, `executeCombatAction`, `getCombatState`.
+- [x] Regras puras: dano, cura, iniciativa, turno, vencedor, mensagens (sem banco).
+- [x] Rota `/combat` com seletor de personagem e painel de combate.
+- [x] Link "Combate" na navegação.
+- [x] Testes unitários das regras de combate (15 casos).
+- [ ] Verificar no navegador: iniciar combate, executar ações, finalizar com vencedor.
+- [ ] Regenerar `src/integrations/supabase/types.ts` e remover o cast de `src/features/combat/database.ts`.
+
 ## Próxima fase
 
-- [ ] Fase 06 — Combate: sistema de turnos, ações de combate e integração com o mapa de mundo.
+- [ ] Fase 07 — Economia expandida: recompensas de combate, loot, compras de NPCs e integração entre combate e carteira/inventário.
