@@ -8,6 +8,51 @@ export type Database = {
   };
   public: {
     Tables: {
+      character_attributes: {
+        Row: {
+          character_id: string;
+          charisma: number;
+          constitution: number;
+          dexterity: number;
+          experience: number;
+          intelligence: number;
+          strength: number;
+          updated_at: string;
+          wisdom: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          charisma: number;
+          constitution: number;
+          dexterity: number;
+          experience?: number;
+          intelligence: number;
+          strength: number;
+          updated_at?: string;
+          wisdom: number;
+        };
+        Update: {
+          character_id?: string;
+          charisma?: number;
+          constitution?: number;
+          dexterity?: number;
+          experience?: number;
+          intelligence?: number;
+          strength?: number;
+          updated_at?: string;
+          wisdom?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_attributes_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: true;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       character_classes: {
         Row: {
           archetype: string;
@@ -462,27 +507,31 @@ export type Database = {
       combat_actions: {
         Row: {
           action_type: string;
-          character_id: string;
+          character_id: string | null;
           combat_id: string;
           created_at: string;
           damage: number;
           healed: number;
           id: string;
+          participant_id: string | null;
           round_number: number | null;
           target_character_id: string | null;
+          target_participant_id: string | null;
           turn_version: number | null;
         };
         ComputedFields: never;
         Insert: {
           action_type: string;
-          character_id: string;
+          character_id?: string | null;
           combat_id: string;
           created_at?: string;
           damage?: number;
           healed?: number;
           id?: string;
+          participant_id?: string | null;
           round_number?: number | null;
           target_character_id?: string | null;
+          target_participant_id?: string | null;
           turn_version?: number | null;
         };
         Update: {
@@ -493,8 +542,10 @@ export type Database = {
           damage?: number;
           healed?: number;
           id?: string;
+          participant_id?: string | null;
           round_number?: number | null;
           target_character_id?: string | null;
+          target_participant_id?: string | null;
           turn_version?: number | null;
         };
         Relationships: [
@@ -517,6 +568,20 @@ export type Database = {
             columns: ["target_character_id"];
             isOneToOne: false;
             referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_actions_participant_id_fkey";
+            columns: ["participant_id"];
+            isOneToOne: false;
+            referencedRelation: "combat_participants";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combat_actions_target_participant_id_fkey";
+            columns: ["target_participant_id"];
+            isOneToOne: false;
+            referencedRelation: "combat_participants";
             referencedColumns: ["id"];
           },
         ];
@@ -555,7 +620,7 @@ export type Database = {
         Row: {
           combat_id: string;
           created_at: string;
-          dropped_by_character_id: string;
+          dropped_by_character_id: string | null;
           id: string;
           item_id: string;
           quantity: number;
@@ -564,7 +629,7 @@ export type Database = {
         Insert: {
           combat_id: string;
           created_at?: string;
-          dropped_by_character_id: string;
+          dropped_by_character_id: string | null;
           id?: string;
           item_id: string;
           quantity?: number;
@@ -572,7 +637,7 @@ export type Database = {
         Update: {
           combat_id?: string;
           created_at?: string;
-          dropped_by_character_id?: string;
+          dropped_by_character_id?: string | null;
           id?: string;
           item_id?: string;
           quantity?: number;
@@ -646,50 +711,83 @@ export type Database = {
       };
       combat_participants: {
         Row: {
-          character_id: string;
+          character_id: string | null;
           character_name: string;
+          charisma: number;
           class_id: string;
+          coins_reward: number;
           combat_id: string;
+          constitution: number;
           current_hp: number;
+          dexterity: number;
           id: string;
           initiative: number;
+          intelligence: number;
           is_alive: boolean;
           is_fled: boolean;
           joined_at: string;
           level: number;
+          loot_item_id: string | null;
           max_hp: number;
+          monster_id: string | null;
+          participant_kind: string;
+          strength: number;
           turn_order: number;
+          wisdom: number;
+          xp_reward: number;
         };
         ComputedFields: never;
         Insert: {
-          character_id: string;
+          character_id?: string | null;
           character_name: string;
+          charisma?: number;
           class_id: string;
+          coins_reward?: number;
           combat_id: string;
+          constitution?: number;
           current_hp: number;
+          dexterity?: number;
           id?: string;
           initiative: number;
+          intelligence?: number;
           is_alive?: boolean;
           is_fled?: boolean;
           joined_at?: string;
           level: number;
+          loot_item_id?: string | null;
           max_hp: number;
+          monster_id?: string | null;
+          participant_kind?: string;
+          strength?: number;
           turn_order: number;
+          wisdom?: number;
+          xp_reward?: number;
         };
         Update: {
-          character_id?: string;
+          character_id?: string | null;
           character_name?: string;
+          charisma?: number;
           class_id?: string;
+          coins_reward?: number;
           combat_id?: string;
+          constitution?: number;
           current_hp?: number;
+          dexterity?: number;
           id?: string;
           initiative?: number;
+          intelligence?: number;
           is_alive?: boolean;
           is_fled?: boolean;
           joined_at?: string;
           level?: number;
+          loot_item_id?: string | null;
           max_hp?: number;
+          monster_id?: string | null;
+          participant_kind?: string;
+          strength?: number;
           turn_order?: number;
+          wisdom?: number;
+          xp_reward?: number;
         };
         Relationships: [
           {
@@ -699,11 +797,28 @@ export type Database = {
             referencedRelation: "characters";
             referencedColumns: ["id"];
           },
+
           {
             foreignKeyName: "combat_participants_combat_id_fkey";
             columns: ["combat_id"];
             isOneToOne: false;
             referencedRelation: "combats";
+            referencedColumns: ["id"];
+          },
+
+          {
+            foreignKeyName: "combat_participants_loot_item_id_fkey";
+            columns: ["loot_item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+
+          {
+            foreignKeyName: "combat_participants_monster_id_fkey";
+            columns: ["monster_id"];
+            isOneToOne: false;
+            referencedRelation: "monsters";
             referencedColumns: ["id"];
           },
         ];
@@ -761,13 +876,56 @@ export type Database = {
           },
         ];
       };
+      combat_xp_awards: {
+        Row: {
+          character_id: string;
+          combat_id: string;
+          created_at: string;
+          levels_gained: number;
+          xp: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          combat_id: string;
+          created_at?: string;
+          levels_gained?: number;
+          xp: number;
+        };
+        Update: {
+          character_id?: string;
+          combat_id?: string;
+          created_at?: string;
+          levels_gained?: number;
+          xp?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "combat_xp_awards_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+
+          {
+            foreignKeyName: "combat_xp_awards_combat_id_fkey";
+            columns: ["combat_id"];
+            isOneToOne: true;
+            referencedRelation: "combats";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       combats: {
         Row: {
+          combat_kind: string;
           current_round: number;
           current_turn_character_id: string | null;
           ended_at: string | null;
           id: string;
           location_id: string;
+          monster_id: string | null;
           started_at: string;
           status: string;
           updated_at: string;
@@ -776,11 +934,13 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          combat_kind?: string;
           current_round?: number;
           current_turn_character_id?: string | null;
           ended_at?: string | null;
           id?: string;
           location_id: string;
+          monster_id?: string | null;
           started_at?: string;
           status?: string;
           updated_at?: string;
@@ -788,11 +948,13 @@ export type Database = {
           winner_character_id?: string | null;
         };
         Update: {
+          combat_kind?: string;
           current_round?: number;
           current_turn_character_id?: string | null;
           ended_at?: string | null;
           id?: string;
           location_id?: string;
+          monster_id?: string | null;
           started_at?: string;
           status?: string;
           updated_at?: string;
@@ -812,6 +974,13 @@ export type Database = {
             columns: ["location_id"];
             isOneToOne: false;
             referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "combats_monster_id_fkey";
+            columns: ["monster_id"];
+            isOneToOne: false;
+            referencedRelation: "monsters";
             referencedColumns: ["id"];
           },
           {
@@ -979,6 +1148,86 @@ export type Database = {
             columns: ["region_id"];
             isOneToOne: false;
             referencedRelation: "regions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      monsters: {
+        Row: {
+          charisma: number;
+          coins_reward: number;
+          constitution: number;
+          created_at: string;
+          description: string;
+          dexterity: number;
+          id: string;
+          intelligence: number;
+          is_active: boolean;
+          level: number;
+          location_id: string;
+          loot_item_id: string | null;
+          max_hp: number;
+          name: string;
+          strength: number;
+          updated_at: string;
+          wisdom: number;
+          xp_reward: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          charisma: number;
+          coins_reward?: number;
+          constitution: number;
+          created_at?: string;
+          description: string;
+          dexterity: number;
+          id: string;
+          intelligence: number;
+          is_active?: boolean;
+          level: number;
+          location_id: string;
+          loot_item_id?: string | null;
+          max_hp: number;
+          name: string;
+          strength: number;
+          updated_at?: string;
+          wisdom: number;
+          xp_reward: number;
+        };
+        Update: {
+          charisma?: number;
+          coins_reward?: number;
+          constitution?: number;
+          created_at?: string;
+          description?: string;
+          dexterity?: number;
+          id?: string;
+          intelligence?: number;
+          is_active?: boolean;
+          level?: number;
+          location_id?: string;
+          loot_item_id?: string | null;
+          max_hp?: number;
+          name?: string;
+          strength?: number;
+          updated_at?: string;
+          wisdom?: number;
+          xp_reward?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "monsters_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+
+          {
+            foreignKeyName: "monsters_loot_item_id_fkey";
+            columns: ["loot_item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
             referencedColumns: ["id"];
           },
         ];
@@ -1198,14 +1447,16 @@ export type Database = {
         };
         Returns: {
           action_type: string;
-          character_id: string;
+          character_id: string | null;
           combat_id: string;
           created_at: string;
           damage: number;
           healed: number;
           id: string;
+          participant_id: string | null;
           round_number: number | null;
           target_character_id: string | null;
+          target_participant_id: string | null;
           turn_version: number | null;
         };
         SetofOptions: {
@@ -1230,18 +1481,64 @@ export type Database = {
         Args: { p_loser_level: number; p_winner_level: number };
         Returns: number;
       };
+      eldoria_attribute_modifier: {
+        Args: { p_value: number };
+        Returns: number;
+      };
+      eldoria_xp_required_for_level: {
+        Args: { p_level: number };
+        Returns: number;
+      };
+      get_character_progression: {
+        Args: { p_character_id: string };
+        Returns: {
+          attributes: {
+            charisma: number;
+            constitution: number;
+            dexterity: number;
+            intelligence: number;
+            strength: number;
+            wisdom: number;
+          };
+          character_id: string;
+          experience: number;
+          level: number;
+          xp_for_current_level: number;
+          xp_for_next_level: number | null;
+        };
+      };
       get_combat_lobby: {
         Args: { p_character_id: string };
         Returns: {
           active_combat_id: string | null;
           character: {
+            attributes: {
+              charisma: number;
+              constitution: number;
+              dexterity: number;
+              intelligence: number;
+              strength: number;
+              wisdom: number;
+            };
             class_id: string;
+            experience: number;
             id: string;
             level: number;
             location_id: string | null;
             location_name: string | null;
             name: string;
+            xp_for_current_level: number;
+            xp_for_next_level: number | null;
           };
+          monsters: {
+            coins_reward: number;
+            description: string;
+            id: string;
+            level: number;
+            max_hp: number;
+            name: string;
+            xp_reward: number;
+          }[];
           opponents: {
             class_id: string;
             id: string;
@@ -1255,22 +1552,26 @@ export type Database = {
         Returns: {
           actions: {
             action_type: string;
-            character_id: string;
+            character_id: string | null;
             combat_id: string;
             created_at: string;
             damage: number;
             healed: number;
             id: string;
+            participant_id: string | null;
             round_number: number | null;
             target_character_id: string | null;
+            target_participant_id: string | null;
             turn_version: number | null;
           }[];
           combat: {
+            combat_kind: string;
             current_round: number;
             current_turn_character_id: string | null;
             ended_at: string | null;
             id: string;
             location_id: string;
+            monster_id: string | null;
             started_at: string;
             status: string;
             updated_at: string;
@@ -1285,20 +1586,46 @@ export type Database = {
             message: string;
           }[];
           participants: {
-            character_id: string;
+            character_id: string | null;
             character_name: string;
+            charisma: number;
             class_id: string;
+            coins_reward: number;
             combat_id: string;
+            constitution: number;
             current_hp: number;
+            dexterity: number;
             id: string;
             initiative: number;
+            intelligence: number;
             is_alive: boolean;
             is_fled: boolean;
             joined_at: string;
             level: number;
             max_hp: number;
+            monster_id: string | null;
+            participant_kind: string;
+            strength: number;
             turn_order: number;
+            wisdom: number;
+            xp_reward: number;
           }[];
+          reward: {
+            character_id: string;
+            claimed: boolean;
+            coins: number;
+            combat_id: string;
+            created_at: string;
+            id: string;
+            item_id: string | null;
+          } | null;
+          xp_award: {
+            character_id: string;
+            combat_id: string;
+            created_at: string;
+            levels_gained: number;
+            xp: number;
+          } | null;
         };
       };
       get_local_economy: {
@@ -1405,6 +1732,29 @@ export type Database = {
           id: string;
         };
       };
+      start_monster_combat: {
+        Args: { p_character_id: string; p_monster_id: string };
+        Returns: {
+          combat_kind: string;
+          current_round: number;
+          current_turn_character_id: string | null;
+          ended_at: string | null;
+          id: string;
+          location_id: string;
+          monster_id: string | null;
+          started_at: string;
+          status: string;
+          updated_at: string;
+          version: number;
+          winner_character_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "combats";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       start_combat: {
         Args: {
           p_character_id: string;
@@ -1412,11 +1762,13 @@ export type Database = {
           p_opponent_character_id: string;
         };
         Returns: {
+          combat_kind: string;
           current_round: number;
           current_turn_character_id: string | null;
           ended_at: string | null;
           id: string;
           location_id: string;
+          monster_id: string | null;
           started_at: string;
           status: string;
           updated_at: string;

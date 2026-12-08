@@ -16,6 +16,7 @@ import {
   combatStateSchema,
   executeCombatActionSchema,
   startCombatSchema,
+  startMonsterCombatSchema,
 } from "./schema";
 
 export type CombatError = { ok: false; kind: "error"; reason: string };
@@ -53,6 +54,11 @@ const knownRpcMessages = [
   "Cura só pode mirar o próprio personagem",
   "Fuga não aceita alvo",
   "Tipo de ação inválido",
+  "Personagem e monstro são obrigatórios",
+  "Monstro não encontrado",
+  "Este monstro não está neste local",
+  "Este personagem já está em um combate ativo",
+  "Este personagem ainda não está posicionado no mundo",
 ];
 
 function rpcErrorReason(error: RpcError, fallback: string): string {
@@ -65,7 +71,7 @@ function rpcErrorReason(error: RpcError, fallback: string): string {
     message?.includes("max_hp") ||
     message?.includes("schema cache")
   ) {
-    return "O combate consolidado ainda não foi aplicado no banco. Aplique docs/sql/0007_eldoria_combat_consolidation.sql pelo Lovable/SQL editor.";
+    return "Atributos/progressão/monstros ainda não foram aplicados no banco. Aplique docs/sql/0010_eldoria_attributes_progression_monsters.sql pelo Lovable/SQL editor.";
   }
   if (message && knownRpcMessages.some((known) => message.startsWith(known))) return message;
   if (message?.startsWith("Não é o turno de ") || message?.includes("já está com a vida cheia")) {
@@ -118,6 +124,30 @@ export const startCombat = createServerFn({ method: "POST" })
         ok: false,
         kind: "error",
         reason: rpcErrorReason(result.error, "Não foi possível iniciar o combate."),
+      };
+    }
+    return {
+      ok: true,
+      kind: "combat_started",
+      combat: result.data,
+      state: await fetchState(combat, result.data.id),
+    };
+  });
+
+export const startMonsterCombat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(startMonsterCombatSchema)
+  .handler(async ({ data, context }): Promise<StartCombatResult> => {
+    const combat = context.supabase;
+    const result = await combat.rpc("start_monster_combat", {
+      p_character_id: data.character_id,
+      p_monster_id: data.monster_id,
+    });
+    if (result.error || !result.data) {
+      return {
+        ok: false,
+        kind: "error",
+        reason: rpcErrorReason(result.error, "Não foi possível iniciar o combate PvE."),
       };
     }
     return {

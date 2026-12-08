@@ -34,13 +34,20 @@ export function CombatPanel({ characterId, state, onActionResult }: CombatPanelP
   const me = participants.find((participant) => participant.character_id === characterId);
   const opponent = participants.find((participant) => participant.character_id !== characterId);
   const winner = participants.find(
-    (participant) => participant.character_id === combat.winner_character_id,
+    (participant) =>
+      combat.winner_character_id !== null &&
+      participant.character_id === combat.winner_character_id,
   );
   const isActive = combat.status === "active";
   const isMyTurn = isActive && combat.current_turn_character_id === characterId;
   const canAct = Boolean(isMyTurn && me?.is_alive && !me.is_fled && opponent);
   const namesById = new Map(
-    participants.map((participant) => [participant.character_id, participant.character_name]),
+    participants.flatMap((participant) => [
+      [participant.id, participant.character_name] as const,
+      ...(participant.character_id
+        ? [[participant.character_id, participant.character_name] as const]
+        : []),
+    ]),
   );
 
   async function handleAction(actionType: CombatActionType) {
@@ -98,7 +105,21 @@ export function CombatPanel({ characterId, state, onActionResult }: CombatPanelP
         <p className="form-status" role="status">
           {winner
             ? `${winner.character_name} venceu${combat.status === "fled" ? " por fuga do oponente" : ""}.`
-            : "O combate foi encerrado sem vencedor registrado."}
+            : combat.combat_kind === "pve" && me && !me.is_alive
+              ? `${opponent?.character_name ?? "O monstro"} venceu.`
+              : "O combate foi encerrado sem vencedor registrado."}
+          {state.xp_award
+            ? ` Você ganhou ${state.xp_award.xp} de XP${
+                state.xp_award.levels_gained > 0
+                  ? ` e subiu ${state.xp_award.levels_gained} nível(is)`
+                  : ""
+              }.`
+            : ""}
+          {state.reward
+            ? ` Recompensa pendente: ${state.reward.coins} moedas${
+                state.reward.item_id ? " e um item" : ""
+              } (resgate em Economia).`
+            : ""}
         </p>
       )}
 
@@ -108,7 +129,7 @@ export function CombatPanel({ characterId, state, onActionResult }: CombatPanelP
           {me ? (
             <CombatantStatus
               name={me.character_name}
-              subtitle={`${className(me.class_id)} · nível ${me.level} · iniciativa ${me.initiative}`}
+              subtitle={`${className(me.class_id)} · nível ${me.level} · FOR ${me.strength} · DES ${me.dexterity} · CON ${me.constitution} · INT ${me.intelligence} · SAB ${me.wisdom} · CAR ${me.charisma}`}
               currentHp={me.current_hp}
               maxHp={me.max_hp}
               isAlive={me.is_alive}
@@ -126,7 +147,11 @@ export function CombatPanel({ characterId, state, onActionResult }: CombatPanelP
           {opponent ? (
             <CombatantStatus
               name={opponent.character_name}
-              subtitle={`${className(opponent.class_id)} · nível ${opponent.level} · iniciativa ${opponent.initiative}`}
+              subtitle={
+                opponent.participant_kind === "monster"
+                  ? `Monstro · nível ${opponent.level} · ${opponent.xp_reward} XP · ${opponent.coins_reward} moedas`
+                  : `${className(opponent.class_id)} · nível ${opponent.level} · iniciativa ${opponent.initiative}`
+              }
               currentHp={opponent.current_hp}
               maxHp={opponent.max_hp}
               isAlive={opponent.is_alive}
@@ -205,8 +230,9 @@ export function CombatPanel({ characterId, state, onActionResult }: CombatPanelP
             {actions.slice(-6).map((action) => (
               <li key={action.id} className="combat-history-item">
                 <span className="combat-history-action">
-                  {namesById.get(action.character_id) ?? "Participante"} ·{" "}
-                  {actionLabels[action.action_type] ?? action.action_type}
+                  {namesById.get(action.participant_id ?? action.character_id ?? "") ??
+                    "Participante"}{" "}
+                  · {actionLabels[action.action_type] ?? action.action_type}
                 </span>
                 {action.damage > 0 && (
                   <span className="combat-history-damage">-{action.damage} PV</span>

@@ -433,3 +433,7 @@
   .shop-item { align-items:stretch; flex-direction:column; }
   .shop-item-actions { justify-content:space-between; }
 }
+
+/* Atributos, progressão e monstros PvE */
+.combat-progression { color:var(--muted-foreground); font-size:13px; margin:-4px 0 16px; }
+.combat-monsters-title { margin-top:20px; }

@@ -1,5 +1,10 @@
 // Regras puras do combate 1v1 consolidado.
 // Nada aqui toca o banco: apenas calcula turno, dano, cura, iniciativa e estado do combate.
+import {
+  damageWithAttributes,
+  healWithAttributes,
+  type Attributes,
+} from "@/features/progression/rules";
 
 export type CombatParticipantSummary = {
   character_id: string;
@@ -29,7 +34,7 @@ export type ActionResult = {
  * HP máximo derivado de classe + nível.
  * Espelha public.eldoria_combat_max_hp (SQL 0007); o banco é a autoridade.
  */
-export function maxHpFor(classId: string, level: number): number {
+export function maxHpFor(classId: string, level: number, constitution = 10): number {
   const safeLevel = Math.max(1, Math.min(60, Math.trunc(level) || 1));
   const table: Record<string, { base: number; perLevel: number }> = {
     warrior: { base: 42, perLevel: 6 },
@@ -39,7 +44,7 @@ export function maxHpFor(classId: string, level: number): number {
     mage: { base: 28, perLevel: 4 },
   };
   const entry = table[classId.toLowerCase()] ?? { base: 32, perLevel: 5 };
-  return entry.base + (safeLevel - 1) * entry.perLevel;
+  return entry.base + (safeLevel - 1) * entry.perLevel + Math.max(0, constitution - 10);
 }
 
 /** Validação pura do alvo conforme a ação; o banco repete a validação. */
@@ -93,14 +98,20 @@ export function winnerAfterAction({
   return null;
 }
 
-/** Calcula dano de ataque (6 a 11, igual ao SQL 0007). */
-export function attackDamage(): number {
-  return 5 + Math.floor(Math.random() * 6) + 1;
+/** Dano de ataque: rolagem 6–11 + atributo primário − defesa de constituição. */
+export function attackDamage(
+  attackerClassId = "warrior",
+  attacker?: Attributes,
+  defenderConstitution = 10,
+): number {
+  const roll = 6 + Math.floor(Math.random() * 6);
+  if (!attacker) return roll;
+  return damageWithAttributes(roll, attackerClassId, attacker, defenderConstitution);
 }
 
-/** Calcula cura bruta (9 a 14, igual ao SQL 0007; o banco limita ao HP máximo). */
-export function healAmount(): number {
-  return 8 + Math.floor(Math.random() * 6) + 1;
+/** Cura bruta: rolagem 9–14 + modificador de sabedoria; banco limita ao HP máximo. */
+export function healAmount(wisdom = 10): number {
+  return healWithAttributes(9 + Math.floor(Math.random() * 6), wisdom);
 }
 
 /** Iniciativa aleatória (1 a 20). */

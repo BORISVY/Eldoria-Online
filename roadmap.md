@@ -118,6 +118,19 @@
       Até lá, chat/presença não devem ser tratados como concluídos em produção.
 - [x] Sincronizar `src/integrations/supabase/types.ts` até o SQL 0008 e remover o cast de `src/features/presence/database.ts`.
 
+## Fase 09 — Atributos, progressão e monstros PvE
+
+- [x] Atributos persistidos por classe (FOR/DES/CON/INT/SAB/CAR), backfill
+      idempotente e trigger para novos personagens.
+- [x] XP acumulado, level up determinístico e concessão idempotente só por
+      morte em PvP/PvE (fuga sem XP), com ficha e lobby exibindo progressão.
+- [x] Catálogo seed de monstros em locais reais e PvE 1v1 no mesmo motor de
+      combate, com participante monstro tipado e retaliação no backend.
+- [x] Dano/cura/HP/iniciativa considerando atributos com limites documentados.
+- [x] Testes de regras de atributos/XP/dano e `types.ts` atualizado até o 0010.
+- [ ] Aplicar `docs/sql/0010_eldoria_attributes_progression_monsters.sql` e
+      verificar PvE/PvP, XP único, fuga sem XP e level up em produção.
+
 ## Próxima fase
 
 - [ ] Concluir a verificação de chat/presença em produção antes de expandir sistemas.

@@ -71,3 +71,9 @@ export const executeCombatActionSchema = z
   });
 
 export type ExecuteCombatActionInput = z.infer<typeof executeCombatActionSchema>;
+
+export const startMonsterCombatSchema = z.object({
+  character_id: z.string().uuid("Personagem inválido."),
+  monster_id: z.string().trim().min(3, "Monstro inválido.").max(60),
+});
+export type StartMonsterCombatInput = z.infer<typeof startMonsterCombatSchema>;

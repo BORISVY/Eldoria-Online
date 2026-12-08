@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { charactersQuery } from "@/features/characters/queries";
 import { classInfo } from "@/features/characters/schema";
 import { CombatPanel } from "@/components/game/combat-panel";
-import { startCombat } from "@/features/combat/combat.functions";
-import type { CombatOpponent, CombatStatePayload } from "@/features/combat/database";
+import { startCombat, startMonsterCombat } from "@/features/combat/combat.functions";
+import type { CombatMonster, CombatOpponent, CombatStatePayload } from "@/features/combat/database";
 import { combatLobbyQuery, combatStateQuery } from "@/features/combat/queries";
 import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
@@ -32,9 +32,11 @@ function Combat() {
   const { data } = useSuspenseQuery(charactersQuery);
   const queryClient = useQueryClient();
   const start = useServerFn(startCombat);
+  const startMonster = useServerFn(startMonsterCombat);
   const [characterId, setCharacterId] = useState<string | null>(data.characters[0]?.id ?? null);
   const [combatId, setCombatId] = useState<string | null>(null);
   const [startingOpponentId, setStartingOpponentId] = useState<string | null>(null);
+  const [startingMonsterId, setStartingMonsterId] = useState<string | null>(null);
   const [startError, setStartError] = useState("");
 
   const lobbyQuery = useQuery({
@@ -123,6 +125,35 @@ function Combat() {
     }
   }
 
+  async function hunt(monster: CombatMonster) {
+    if (!characterId) return;
+    setStartError("");
+    setStartingMonsterId(monster.id);
+    try {
+      const result = await startMonster({
+        data: { character_id: characterId, monster_id: monster.id },
+      });
+      if (!result.ok) {
+        setStartError(result.reason);
+        await lobbyQuery.refetch();
+        return;
+      }
+      setCombatId(result.combat.id);
+      if (result.state) {
+        queryClient.setQueryData(["combat-state", result.combat.id], {
+          ok: true,
+          kind: "combat_state",
+          state: result.state,
+        });
+      }
+      await queryClient.invalidateQueries({ queryKey: ["combat-lobby", characterId] });
+    } catch {
+      setStartError("Não foi possível iniciar o combate PvE.");
+    } finally {
+      setStartingMonsterId(null);
+    }
+  }
+
   const showArena = !combatId;
 
   return (
@@ -132,7 +163,9 @@ function Combat() {
         <Scene compact>
           <div className="eyebrow">Arena de Eldoria</div>
           <h1>Combate</h1>
-          <p>Desafie outro aventureiro no mesmo local, em turnos validados pelo servidor.</p>
+          <p>
+            Desafie outro aventureiro ou cace monstros do local, em turnos validados pelo servidor.
+          </p>
         </Scene>
 
         <section className="content-wrap">
@@ -140,7 +173,9 @@ function Combat() {
             <div>
               <span className="section-label">Combate 1v1</span>
               <h2>Arena de combate</h2>
-              <p>Atacar, curar ou fugir — somente no seu turno.</p>
+              <p>
+                Atacar, curar ou fugir. Vitória por morte concede XP e recompensa uma única vez.
+              </p>
             </div>
           </div>
 
@@ -187,6 +222,20 @@ function Combat() {
                     {lobby.character.name} em{" "}
                     {lobby.character.location_name ?? "local desconhecido"}
                   </h3>
+                  {"attributes" in lobby.character && lobby.character.attributes && (
+                    <p className="combat-progression">
+                      Nível {lobby.character.level} · XP {lobby.character.experience}
+                      {lobby.character.xp_for_next_level === null
+                        ? " · nível máximo"
+                        : ` / ${lobby.character.xp_for_next_level}`}{" "}
+                      · FOR {lobby.character.attributes.strength} · DES{" "}
+                      {lobby.character.attributes.dexterity} · CON{" "}
+                      {lobby.character.attributes.constitution} · INT{" "}
+                      {lobby.character.attributes.intelligence} · SAB{" "}
+                      {lobby.character.attributes.wisdom} · CAR{" "}
+                      {lobby.character.attributes.charisma}
+                    </p>
+                  )}
                   {!lobby.character.location_id ? (
                     <p>
                       Este personagem ainda não está posicionado no mundo.{" "}
@@ -194,8 +243,7 @@ function Combat() {
                     </p>
                   ) : lobby.opponents.length === 0 ? (
                     <p className="combatant-empty">
-                      Nenhum oponente elegível neste local agora. Outro aventureiro precisa estar
-                      aqui e fora de combate.
+                      Nenhum aventureiro elegível neste local agora.
                     </p>
                   ) : (
                     <ul className="combat-opponent-list">
@@ -218,6 +266,40 @@ function Combat() {
                         </li>
                       ))}
                     </ul>
+                  )}
+
+                  {lobby.character.location_id && (
+                    <>
+                      <h3 className="combat-monsters-title">Monstros neste local</h3>
+                      {!("monsters" in lobby) || !lobby.monsters || lobby.monsters.length === 0 ? (
+                        <p className="combatant-empty">
+                          Nenhum monstro conhecido aqui. Viaje para locais selvagens para caçar.
+                        </p>
+                      ) : (
+                        <ul className="combat-opponent-list">
+                          {lobby.monsters.map((monster) => (
+                            <li key={monster.id} className="combat-opponent-item">
+                              <span>
+                                <strong>{monster.name}</strong>
+                                <small>
+                                  Nível {monster.level} · {monster.max_hp} PV · {monster.xp_reward}{" "}
+                                  XP · {monster.coins_reward} moedas
+                                </small>
+                                <small>{monster.description}</small>
+                              </span>
+                              <Button
+                                type="button"
+                                size="sm"
+                                disabled={startingMonsterId !== null}
+                                onClick={() => void hunt(monster)}
+                              >
+                                {startingMonsterId === monster.id ? "Iniciando…" : "Caçar"}
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
                   )}
                 </div>
               )}

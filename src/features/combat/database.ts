@@ -17,6 +17,9 @@ export type CombatLobby = Database["public"]["Functions"]["get_combat_lobby"]["R
 
 /** Dados públicos mínimos de um oponente elegível (nunca inclui owner_id). */
 export type CombatOpponent = CombatLobby["opponents"][number];
+export type CombatMonster = CombatLobby["monsters"][number];
+export type CharacterProgression =
+  Database["public"]["Functions"]["get_character_progression"]["Returns"];
 
 export type CombatStatePayload = Database["public"]["Functions"]["get_combat_state"]["Returns"];
 
