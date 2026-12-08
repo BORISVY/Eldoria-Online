@@ -3,7 +3,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { claimCombatRewardSchema, purchaseFromVendorSchema } from "./schema";
-import { authorizeClaimReward, authorizePurchase } from "./rules";
 import { z } from "zod";
 
 export type EconomyExpandedResult =
@@ -53,49 +52,69 @@ export type NpcVendorsResult =
     }
   | { ok: false; kind: "error"; reason: string };
 
+export type LocalShopItem = {
+  id: string;
+  item_id: string;
+  name: string;
+  description: string;
+  kind: string;
+  price: number;
+  stock: number;
+};
+
+export type LocalEconomy = {
+  character: { id: string; name: string; level: number };
+  location: { id: string; name: string };
+  balance: number;
+  vendors: Array<{
+    id: string;
+    name: string;
+    description: string;
+    location_id: string;
+    items: LocalShopItem[];
+  }>;
+  pending_rewards: Array<{
+    id: string;
+    combat_id: string;
+    coins: number;
+    item_id: string | null;
+    item_name: string | null;
+    created_at: string;
+  }>;
+};
+
+export type LocalEconomyResult =
+  | { ok: true; kind: "local_economy"; economy: LocalEconomy }
+  | { ok: false; kind: "error"; reason: string };
+
+export const getLocalEconomy = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ character_id: z.string().uuid("Personagem inválido.") }))
+  .handler(async ({ data, context }): Promise<LocalEconomyResult> => {
+    const result = await context.supabase.rpc("get_local_economy", {
+      p_character_id: data.character_id,
+    });
+    if (result.error || !result.data) {
+      return {
+        ok: false,
+        kind: "error",
+        reason:
+          result.error?.message ??
+          "Não foi possível carregar a loja local. Verifique se o SQL 0009 foi aplicado.",
+      };
+    }
+    return { ok: true, kind: "local_economy", economy: result.data as unknown as LocalEconomy };
+  });
+
 export const claimCombatReward = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(claimCombatRewardSchema)
   .handler(async ({ data, context }) => {
-    const economy = context.supabase;
-
-    const [character, reward] = await Promise.all([
-      context.supabase
-        .from("characters")
-        .select("id,owner_id")
-        .eq("id", data.character_id)
-        .eq("owner_id", context.userId)
-        .single(),
-      economy.from("combat_rewards").select("*").eq("id", data.reward_id).single(),
-    ]);
-
-    if (character.error || !character.data) {
-      return {
-        ok: false,
-        kind: "error",
-        reason: "Este personagem não está disponível na sua conta.",
-      };
-    }
-    if (reward.error || !reward.data) {
-      return { ok: false, kind: "error", reason: "Recompensa não encontrada." };
-    }
-
-    const authorized = authorizeClaimReward({
-      rewardClaimed: reward.data.claimed,
-      characterOwnsReward: reward.data.character_id === data.character_id,
-      characterExists: true,
-      coins: reward.data.coins,
-      hasItem: reward.data.item_id !== null,
-    });
-    if (!authorized.ok) {
-      return { ok: false, kind: "error", reason: authorized.reason };
-    }
-
-    const result = await economy.rpc("claim_combat_reward", {
+    // A RPC valida dono e resgate único atomicamente.
+    const result = await context.supabase.rpc("claim_combat_reward", {
       p_reward_id: data.reward_id,
       p_character_id: data.character_id,
     });
-
     if (result.error) {
       return {
         ok: false,
@@ -103,7 +122,6 @@ export const claimCombatReward = createServerFn({ method: "POST" })
         reason: result.error.message ?? "Não foi possível reclamar a recompensa.",
       };
     }
-
     return {
       ok: true,
       kind: "reward_claimed",
@@ -120,51 +138,12 @@ export const purchaseFromVendor = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(purchaseFromVendorSchema)
   .handler(async ({ data, context }) => {
-    const economy = context.supabase;
-
-    const [character, vendorItem, wallet] = await Promise.all([
-      context.supabase
-        .from("characters")
-        .select("id,owner_id")
-        .eq("id", data.character_id)
-        .eq("owner_id", context.userId)
-        .single(),
-      economy.from("vendor_items").select("*").eq("id", data.vendor_item_id).single(),
-      economy
-        .from("character_wallets")
-        .select("amount")
-        .eq("character_id", data.character_id)
-        .single(),
-    ]);
-
-    if (character.error || !character.data) {
-      return {
-        ok: false,
-        kind: "error",
-        reason: "Este personagem não está disponível na sua conta.",
-      };
-    }
-    if (vendorItem.error || !vendorItem.data) {
-      return { ok: false, kind: "error", reason: "Item não encontrado neste vendedor." };
-    }
-
-    const authorized = authorizePurchase({
-      characterExists: true,
-      vendorItemExists: true,
-      stockSufficient: vendorItem.data.stock === -1 || vendorItem.data.stock >= data.quantity,
-      balanceSufficient: (wallet.data?.amount ?? 0) >= vendorItem.data.price * data.quantity,
-      quantity: data.quantity,
-    });
-    if (!authorized.ok) {
-      return { ok: false, kind: "error", reason: authorized.reason };
-    }
-
-    const result = await economy.rpc("purchase_from_vendor", {
+    // A RPC valida dono, local do vendedor, estoque e saldo atomicamente.
+    const result = await context.supabase.rpc("purchase_from_vendor", {
       p_character_id: data.character_id,
       p_vendor_item_id: data.vendor_item_id,
       p_quantity: data.quantity,
     });
-
     if (result.error) {
       return {
         ok: false,
@@ -172,14 +151,10 @@ export const purchaseFromVendor = createServerFn({ method: "POST" })
         reason: result.error.message ?? "Não foi possível concluir a compra.",
       };
     }
-
     return {
       ok: true,
       kind: "purchase_completed",
-      wallet: {
-        character_id: result.data.character_id,
-        amount: result.data.amount,
-      },
+      wallet: { character_id: result.data.character_id, amount: result.data.amount },
     };
   });
 

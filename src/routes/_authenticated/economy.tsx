@@ -9,6 +9,7 @@ import { WalletPanel } from "@/components/game/wallet-panel";
 import { InventoryPanel } from "@/components/game/inventory-panel";
 import { TransferPanel } from "@/components/game/transfer-panel";
 import { TransactionsPanel } from "@/components/game/transactions-panel";
+import { LocalEconomyPanel } from "@/components/game/local-economy-panel";
 import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
 
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/economy")({
   head: () =>
     pageHead(
       "Economia de Eldoria",
-      "Gerencie moedas, itens e transações entre seus personagens.",
+      "Compre no local atual, resgate recompensas e gerencie moedas e itens.",
       sceneUrl,
     ),
   component: Economy,
@@ -40,6 +41,7 @@ function EconomyContent({
     <div className="economy-grid">
       <div className="economy-main">
         <WalletPanel result={wallet.data} />
+        <LocalEconomyPanel characterId={characterId} />
         <InventoryPanel result={inventory.data} />
         <TransactionsPanel result={transactions.data} />
       </div>
@@ -75,15 +77,15 @@ function Economy() {
         <Scene compact>
           <div className="eyebrow">Cofre do reino</div>
           <h1>Economia</h1>
-          <p>Gerencie moedas, itens e transações entre seus personagens.</p>
+          <p>Compre no local atual, resgate recompensas e gerencie moedas e itens.</p>
         </Scene>
 
         <section className="content-wrap">
           <div className="section-heading">
             <div>
-              <span className="section-label">World Engine · Fase 05</span>
+              <span className="section-label">World Engine · Fases 05 e 07</span>
               <h2>Seu patrimônio</h2>
-              <p>Moedas, itens e histórico de transferências dos seus personagens.</p>
+              <p>Loja do local atual, recompensas de combate, moedas, itens e transferências.</p>
             </div>
           </div>
 

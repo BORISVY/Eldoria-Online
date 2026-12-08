@@ -1226,6 +1226,10 @@ export type Database = {
           id: string;
         }[];
       };
+      eldoria_combat_reward_coins: {
+        Args: { p_loser_level: number; p_winner_level: number };
+        Returns: number;
+      };
       get_combat_lobby: {
         Args: { p_character_id: string };
         Returns: {
@@ -1296,6 +1300,10 @@ export type Database = {
             turn_order: number;
           }[];
         };
+      };
+      get_local_economy: {
+        Args: { p_character_id: string };
+        Returns: Json;
       };
       is_combat_participant_owner: {
         Args: { p_combat_id: string };

@@ -62,10 +62,20 @@ Aplicado por `docs/sql/0005_eldoria_economy_expanded.sql`, pelo Lovable (o `AGEN
 
 ## Limitações conhecidas
 
-- Não há tela de UI dedicada para recompensas e vendedores nesta fase (entregue como server functions prontas para uso).
-- Loot dropado ainda não é automaticamente adicionado ao inventário; requer reivindicação manual futura.
+- Antes do SQL 0009 não havia seed/UI/geração de recompensa; ver consolidação abaixo.
 - Não há mercado entre jogadores nem casas de leilão.
 
 ## Próxima fase
 
 Fase 08 — **Presença em tempo real**: canais privados, atualização de posição ao vivo e notificações de combate.
+
+
+## Consolidação jogável (SQL 0009)
+
+A entrega original tinha schema/RPCs, mas sem seed, sem geração de recompensa
+pelo combate e sem UI de loja/recompensas. A consolidação local adiciona seed
+idempotente na Praça do Juramento, loja somente do local atual em `/economy`,
+compra validada por dono/local/estoque/saldo, recompensa única por vitória por
+morte e resgate único. Fuga não gera recompensa. Detalhes, aplicação e roteiro
+de teste em `docs/consolidacao-economia-jogavel.md`. Estado honesto: SQL 0009
+ainda precisa ser aplicado e verificado com contas reais.

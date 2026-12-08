@@ -75,7 +75,9 @@
 - [ ] Verificar com duas contas no mesmo local: desafiar, alternar turnos, curar, fugir/matar,
       vencedor gravado, reload retomando combate ativo e rejeição fora de turno/local.
 - [x] Sincronizar `src/integrations/supabase/types.ts` até o SQL 0008 e remover o cast de `src/features/combat/database.ts`.
-- [ ] Gerar recompensa transacional ao vencedor e bloquear movimento durante combate ativo.
+- [x] Recompensa transacional/idempotente ao vencedor por morte preparada no SQL 0009
+      (fuga não gera recompensa); aplicação e verificação pendentes.
+- [ ] Bloquear movimento durante combate ativo.
 
 ## Fase 07 — Economia expandida
 
@@ -85,8 +87,16 @@
 - [x] Server functions `claimCombatReward`, `purchaseFromVendor`, `getCombatRewards`, `getNpcVendors`.
 - [x] Regras de autorização (recompensa própria, saldo, estoque, quantidade válida).
 - [x] Testes unitários das regras de autorização (10 casos).
-- [ ] Verificar no navegador: reclamar recompensa, comprar item de vendedor.
+- [x] Consolidação local da economia jogável: seed idempotente de itens e vendedora na
+      Praça do Juramento, loja do local atual e recompensas pendentes em `/economy`,
+      compra/resgate atômicos e trigger de recompensa só por morte
+      (`docs/sql/0009_eldoria_economy_playable.sql`,
+      `docs/consolidacao-economia-jogavel.md`).
+- [ ] Aplicar o SQL 0009 e verificar no navegador com contas reais: comprar na loja
+      local, recusar compra remota/sem saldo/sem estoque, resgatar recompensa uma vez
+      e confirmar que fuga não gera recompensa.
 - [x] Sincronizar `src/integrations/supabase/types.ts` até o SQL 0008 e remover o cast de `src/features/economy_expanded/database.ts`.
+- [x] Atualizar `src/integrations/supabase/types.ts` com as RPCs do SQL 0009.
 
 ## Fase 08 — Presença em tempo real
 
