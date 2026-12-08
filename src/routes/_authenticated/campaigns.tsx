@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { BookOpen, ScrollText, Send, UserPlus, Users } from "lucide-react";
+import { BookOpen, ScrollText, Send, Sparkles, UserPlus, Users } from "lucide-react";
 import { GameHeader, Scene, Footer } from "@/components/game/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import {
 } from "@/features/campaigns/campaigns.functions";
 import type { CampaignInviteCandidate, CampaignSummary } from "@/features/campaigns/database";
 import { campaignDetailQuery, campaignsQuery } from "@/features/campaigns/queries";
+import { suggestCampaignNarration } from "@/features/ai_engine/ai.functions";
 import { nextCampaignStatuses, type CampaignStatus } from "@/features/campaigns/rules";
 import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
@@ -67,6 +68,7 @@ function Campaigns() {
   const publish = useServerFn(publishCampaignEvent);
   const searchCandidates = useServerFn(searchCampaignInviteCandidates);
   const inviteMember = useServerFn(inviteCampaignMember);
+  const suggestNarration = useServerFn(suggestCampaignNarration);
 
   const [characterId, setCharacterId] = useState<string | null>(data.characters[0]?.id ?? null);
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
@@ -86,6 +88,9 @@ function Campaigns() {
   const [eventTitle, setEventTitle] = useState("");
   const [eventContent, setEventContent] = useState("");
   const [inviteQuery, setInviteQuery] = useState("");
+  const [aiDirection, setAiDirection] = useState("");
+  const [aiNotice, setAiNotice] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
   const [candidates, setCandidates] = useState<CampaignInviteCandidate[]>([]);
 
   const listQuery = useQuery({
@@ -167,6 +172,7 @@ function Campaigns() {
     setCharacterId(nextCharacterId);
     setSelectedCampaignId(null);
     setCandidates([]);
+    setAiNotice("");
     setError("");
     setNotice("");
   }
@@ -219,6 +225,36 @@ function Campaigns() {
     if (ok) {
       setEventTitle("");
       setEventContent("");
+      setAiNotice("");
+    }
+  }
+
+  async function requestNarrationSuggestion() {
+    if (!characterId || !selectedCampaignId || !isMaster) return;
+    setAiBusy(true);
+    setError("");
+    setAiNotice("");
+    try {
+      const result = await suggestNarration({
+        data: {
+          campaign_id: selectedCampaignId,
+          character_id: characterId,
+          direction: aiDirection.trim() || undefined,
+        },
+      });
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      // A sugestão só preenche o rascunho: publicar continua sendo uma
+      // ação explícita do mestre humano pelo fluxo existente.
+      setEventType("narration");
+      setEventContent(result.suggestion.text);
+      setAiNotice(`${result.suggestion.providerLabel}: ${result.suggestion.notice}`);
+    } catch {
+      setError("Não foi possível pedir uma sugestão de narração.");
+    } finally {
+      setAiBusy(false);
     }
   }
 
@@ -880,6 +916,37 @@ function Campaigns() {
                                   <option value="action">Ação do meu personagem</option>
                                 </select>
                               </label>
+                            )}
+                            {isMaster && (
+                              <div className="campaign-ai-suggestion">
+                                <label>
+                                  Direção para sugestão de narração (opcional)
+                                  <Input
+                                    value={aiDirection}
+                                    maxLength={1000}
+                                    onChange={(event) => setAiDirection(event.target.value)}
+                                    placeholder="Ex.: um sino toca na névoa perto da ponte"
+                                  />
+                                </label>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  disabled={busy || aiBusy}
+                                  onClick={requestNarrationSuggestion}
+                                >
+                                  <Sparkles size={16} aria-hidden="true" />
+                                  {aiBusy ? "Pedindo sugestão…" : "Sugerir narração"}
+                                </Button>
+                                <small>
+                                  A sugestão apenas preenche o texto abaixo para você revisar. Nada
+                                  é publicado ou aplicado ao jogo automaticamente.
+                                </small>
+                                {aiNotice && (
+                                  <p className="form-status" role="status">
+                                    {aiNotice}
+                                  </p>
+                                )}
+                              </div>
                             )}
                             <label>
                               Título (opcional)

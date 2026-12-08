@@ -145,10 +145,20 @@
       com duas contas: convite, aprovação, privacidade, narração/ação,
       pausa/conclusão, remoção e isolamento do mundo oficial.
 
+## Fase 11 — Eldoria AI Engine (fundação)
+
+- [x] Módulo server-only `src/features/ai_engine/`: configuração por env,
+      provedores NVIDIA NIM (OpenAI-compatible) e Ollama com timeout/abort,
+      seleção primário → secundário → fallback determinístico, sanitização,
+      rate limit simples e erros sem vazar segredo/endpoint.
+- [x] Caso de uso inicial: sugestão de narração para o mestre humano em
+      campanha independente, revisável antes de publicar e sem alterar estado.
+- [x] `.env.example` sem credenciais e docs `AI_ENGINE.md`, `AI_PROVIDERS.md`
+      e `AI_SECURITY.md`; IA desativada por padrão.
+- [ ] Configurar secrets/modelo no host e testar conexão real NVIDIA/Ollama.
+- [ ] Painel futuro de gerenciamento de IA e campanhas integradas/IA somente
+      via eventos propostos, permissão, validação do backend e auditoria.
+
 ## Próxima fase
 
 - [ ] Concluir verificações em produção das consolidações anteriores.
-- [ ] Depois: Eldoria AI Engine independente (NVIDIA NIM/Ollama, fallback
-      determinístico, sem Lovable AI em runtime e sem fallback pago automático).
-      Campanhas integradas/IA só via eventos propostos, permissão, validação
-      do backend e auditoria.

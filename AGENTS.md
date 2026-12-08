@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,13 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Eldoria AI Engine (regra do projeto)
+
+Apesar da orientação genérica do bloco do Lovable acima, a IA de runtime do
+Eldoria é independente: não usar Lovable AI/Gateway nem créditos do Lovable.
+Provedores preparados são NVIDIA NIM e Ollama, somente pelo backend, com
+fallback determinístico e sem fallback pago automático. Veja
+`docs/AI_ENGINE.md`, `docs/AI_PROVIDERS.md` e `docs/AI_SECURITY.md`.

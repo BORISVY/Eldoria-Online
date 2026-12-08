@@ -22,3 +22,9 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Eldoria AI Engine
+
+A IA de runtime é independente do Lovable AI/Gateway: NVIDIA NIM e Ollama são
+chamados somente pelo backend, com fallback determinístico e sem fallback pago
+automático. Veja `docs/AI_ENGINE.md` e `.env.example` (sem credenciais).

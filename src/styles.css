@@ -446,6 +446,8 @@
 .campaign-panel-header svg { color:var(--primary); }
 .campaign-panel-header h3,.campaign-detail h3 { margin:0; font-size:20px; color:var(--foreground); }
 .campaign-form { display:grid; gap:14px; }
+.campaign-ai-suggestion { display:grid; gap:10px; padding:14px; border:1px solid var(--border); border-radius:4px; }
+.campaign-ai-suggestion small { color:var(--muted-foreground); line-height:1.6; }
 .campaign-form label { display:grid; gap:7px; font-size:12px; color:var(--muted-foreground); }
 .campaign-form textarea { min-height:110px; padding:11px 12px; border:1px solid var(--input); border-radius:4px; background:var(--background); color:var(--foreground); resize:vertical; }
 .campaign-form select { height:40px; padding:0 10px; border:1px solid var(--input); border-radius:4px; background:var(--background); color:var(--foreground); }
