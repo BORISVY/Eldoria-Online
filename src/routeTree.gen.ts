@@ -20,6 +20,7 @@ import { Route as AuthenticatedCombatRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
 import { Route as AuthenticatedEconomyRouteImport } from './routes/_authenticated/economy'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated/quests'
 import { Route as AuthenticatedWorldRouteImport } from './routes/_authenticated/world'
 import { Route as AuthenticatedCharacterIdRouteImport } from './routes/_authenticated/character.$id'
 import { Route as AuthenticatedCharactersNewRouteImport } from './routes/_authenticated/characters_.new'
@@ -78,6 +79,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedQuestsRoute = AuthenticatedQuestsRouteImport.update({
+  id: '/quests',
+  path: '/quests',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWorldRoute = AuthenticatedWorldRouteImport.update({
   id: '/world',
   path: '/world',
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/commands': typeof AuthenticatedCommandsRoute
   '/economy': typeof AuthenticatedEconomyRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/quests': typeof AuthenticatedQuestsRoute
   '/world': typeof AuthenticatedWorldRoute
   '/character/$id': typeof AuthenticatedCharacterIdRoute
   '/characters/new': typeof AuthenticatedCharactersNewRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/commands': typeof AuthenticatedCommandsRoute
   '/economy': typeof AuthenticatedEconomyRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/quests': typeof AuthenticatedQuestsRoute
   '/world': typeof AuthenticatedWorldRoute
   '/character/$id': typeof AuthenticatedCharacterIdRoute
   '/characters/new': typeof AuthenticatedCharactersNewRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
   '/_authenticated/economy': typeof AuthenticatedEconomyRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/quests': typeof AuthenticatedQuestsRoute
   '/_authenticated/world': typeof AuthenticatedWorldRoute
   '/_authenticated/character/$id': typeof AuthenticatedCharacterIdRoute
   '/_authenticated/characters_/new': typeof AuthenticatedCharactersNewRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/commands'
     | '/economy'
     | '/profile'
+    | '/quests'
     | '/world'
     | '/character/$id'
     | '/characters/new'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/commands'
     | '/economy'
     | '/profile'
+    | '/quests'
     | '/world'
     | '/character/$id'
     | '/characters/new'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/_authenticated/commands'
     | '/_authenticated/economy'
     | '/_authenticated/profile'
+    | '/_authenticated/quests'
     | '/_authenticated/world'
     | '/_authenticated/character/$id'
     | '/_authenticated/characters_/new'
@@ -278,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quests': {
+      id: '/_authenticated/quests'
+      path: '/quests'
+      fullPath: '/quests'
+      preLoaderRoute: typeof AuthenticatedQuestsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/world': {
       id: '/_authenticated/world'
       path: '/world'
@@ -310,6 +329,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
   AuthenticatedEconomyRoute: typeof AuthenticatedEconomyRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
   AuthenticatedWorldRoute: typeof AuthenticatedWorldRoute
   AuthenticatedCharacterIdRoute: typeof AuthenticatedCharacterIdRoute
   AuthenticatedCharactersNewRoute: typeof AuthenticatedCharactersNewRoute
@@ -323,6 +343,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
   AuthenticatedEconomyRoute: AuthenticatedEconomyRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,
   AuthenticatedWorldRoute: AuthenticatedWorldRoute,
   AuthenticatedCharacterIdRoute: AuthenticatedCharacterIdRoute,
   AuthenticatedCharactersNewRoute: AuthenticatedCharactersNewRoute,

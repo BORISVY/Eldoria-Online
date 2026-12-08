@@ -370,6 +370,58 @@ export type Database = {
           },
         ];
       };
+      character_quests: {
+        Row: {
+          abandoned_at: string | null;
+          accepted_at: string;
+          character_id: string;
+          claimed_at: string | null;
+          completed_at: string | null;
+          progress: number;
+          quest_id: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          abandoned_at?: string | null;
+          accepted_at?: string;
+          character_id: string;
+          claimed_at?: string | null;
+          completed_at?: string | null;
+          progress?: number;
+          quest_id: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          abandoned_at?: string | null;
+          accepted_at?: string;
+          character_id?: string;
+          claimed_at?: string | null;
+          completed_at?: string | null;
+          progress?: number;
+          quest_id?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_quests_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_quests_quest_id_fkey";
+            columns: ["quest_id"];
+            isOneToOne: false;
+            referencedRelation: "quests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       character_transactions: {
         Row: {
           amount: number;
@@ -1452,6 +1504,146 @@ export type Database = {
         };
         Relationships: [];
       };
+      quest_progress_events: {
+        Row: {
+          character_id: string;
+          created_at: string;
+          event_key: string;
+          quest_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          created_at?: string;
+          event_key: string;
+          quest_id: string;
+        };
+        Update: {
+          character_id?: string;
+          created_at?: string;
+          event_key?: string;
+          quest_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quest_progress_events_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quest_progress_events_quest_id_fkey";
+            columns: ["quest_id"];
+            isOneToOne: false;
+            referencedRelation: "quests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      quests: {
+        Row: {
+          created_at: string;
+          description: string;
+          giver_name: string;
+          id: string;
+          is_active: boolean;
+          objective_quantity: number;
+          objective_type: string;
+          required_level: number;
+          reward_coins: number;
+          reward_item_id: string | null;
+          reward_item_quantity: number;
+          reward_xp: number;
+          sort_order: number;
+          start_location_id: string;
+          target_item_id: string | null;
+          target_location_id: string | null;
+          target_monster_id: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description: string;
+          giver_name?: string;
+          id: string;
+          is_active?: boolean;
+          objective_quantity?: number;
+          objective_type: string;
+          required_level?: number;
+          reward_coins?: number;
+          reward_item_id?: string | null;
+          reward_item_quantity?: number;
+          reward_xp?: number;
+          sort_order?: number;
+          start_location_id: string;
+          target_item_id?: string | null;
+          target_location_id?: string | null;
+          target_monster_id?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          giver_name?: string;
+          id?: string;
+          is_active?: boolean;
+          objective_quantity?: number;
+          objective_type?: string;
+          required_level?: number;
+          reward_coins?: number;
+          reward_item_id?: string | null;
+          reward_item_quantity?: number;
+          reward_xp?: number;
+          sort_order?: number;
+          start_location_id?: string;
+          target_item_id?: string | null;
+          target_location_id?: string | null;
+          target_monster_id?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quests_reward_item_id_fkey";
+            columns: ["reward_item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quests_start_location_id_fkey";
+            columns: ["start_location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quests_target_item_id_fkey";
+            columns: ["target_item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quests_target_location_id_fkey";
+            columns: ["target_location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quests_target_monster_id_fkey";
+            columns: ["target_monster_id"];
+            isOneToOne: false;
+            referencedRelation: "monsters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       regions: {
         Row: {
           continent_id: string;
@@ -2090,6 +2282,156 @@ export type Database = {
             level: number;
             role: string;
             status: string;
+          }[];
+        };
+      };
+      abandon_quest: {
+        Args: { p_character_id: string; p_quest_id: string };
+        Returns: {
+          abandoned_at: string | null;
+          accept_block_reason: string | null;
+          accepted_at: string | null;
+          can_accept: boolean;
+          claimed_at: string | null;
+          completed_at: string | null;
+          description: string;
+          giver_name: string;
+          id: string;
+          objective_quantity: number;
+          objective_type: string;
+          progress: number;
+          required_level: number;
+          reward_coins: number;
+          reward_item_id: string | null;
+          reward_item_name: string | null;
+          reward_item_quantity: number;
+          reward_xp: number;
+          sort_order: number;
+          start_location_id: string;
+          start_location_name: string | null;
+          status: string;
+          target_item_id: string | null;
+          target_item_name: string | null;
+          target_location_id: string | null;
+          target_location_name: string | null;
+          target_monster_id: string | null;
+          target_monster_name: string | null;
+          title: string;
+        };
+      };
+      accept_quest: {
+        Args: { p_character_id: string; p_quest_id: string };
+        Returns: {
+          abandoned_at: string | null;
+          accept_block_reason: string | null;
+          accepted_at: string | null;
+          can_accept: boolean;
+          claimed_at: string | null;
+          completed_at: string | null;
+          description: string;
+          giver_name: string;
+          id: string;
+          objective_quantity: number;
+          objective_type: string;
+          progress: number;
+          required_level: number;
+          reward_coins: number;
+          reward_item_id: string | null;
+          reward_item_name: string | null;
+          reward_item_quantity: number;
+          reward_xp: number;
+          sort_order: number;
+          start_location_id: string;
+          start_location_name: string | null;
+          status: string;
+          target_item_id: string | null;
+          target_item_name: string | null;
+          target_location_id: string | null;
+          target_location_name: string | null;
+          target_monster_id: string | null;
+          target_monster_name: string | null;
+          title: string;
+        };
+      };
+      claim_quest: {
+        Args: { p_character_id: string; p_quest_id: string };
+        Returns: {
+          quest: {
+            abandoned_at: string | null;
+            accept_block_reason: string | null;
+            accepted_at: string | null;
+            can_accept: boolean;
+            claimed_at: string | null;
+            completed_at: string | null;
+            description: string;
+            giver_name: string;
+            id: string;
+            objective_quantity: number;
+            objective_type: string;
+            progress: number;
+            required_level: number;
+            reward_coins: number;
+            reward_item_id: string | null;
+            reward_item_name: string | null;
+            reward_item_quantity: number;
+            reward_xp: number;
+            sort_order: number;
+            start_location_id: string;
+            start_location_name: string | null;
+            status: string;
+            target_item_id: string | null;
+            target_item_name: string | null;
+            target_location_id: string | null;
+            target_location_name: string | null;
+            target_monster_id: string | null;
+            target_monster_name: string | null;
+            title: string;
+          };
+          reward: {
+            coins: number;
+            item_id: string | null;
+            item_name: string | null;
+            item_quantity: number;
+            levels_gained: number;
+            xp: number;
+          };
+        };
+      };
+      get_quests: {
+        Args: { p_character_id: string };
+        Returns: {
+          character: { id: string; level: number; name: string };
+          location: { id: string; name: string | null };
+          quests: {
+            abandoned_at: string | null;
+            accept_block_reason: string | null;
+            accepted_at: string | null;
+            can_accept: boolean;
+            claimed_at: string | null;
+            completed_at: string | null;
+            description: string;
+            giver_name: string;
+            id: string;
+            objective_quantity: number;
+            objective_type: string;
+            progress: number;
+            required_level: number;
+            reward_coins: number;
+            reward_item_id: string | null;
+            reward_item_name: string | null;
+            reward_item_quantity: number;
+            reward_xp: number;
+            sort_order: number;
+            start_location_id: string;
+            start_location_name: string | null;
+            status: string;
+            target_item_id: string | null;
+            target_item_name: string | null;
+            target_location_id: string | null;
+            target_location_name: string | null;
+            target_monster_id: string | null;
+            target_monster_name: string | null;
+            title: string;
           }[];
         };
       };

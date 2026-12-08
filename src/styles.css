@@ -483,3 +483,7 @@
   .campaign-card,.campaign-detail-header { flex-direction:column; }
   .campaign-invite-form { flex-direction:column; }
 }
+
+/* Missões determinísticas */
+.quest-sections { display:grid; gap:20px; }
+.quest-card small { overflow-wrap:anywhere; }

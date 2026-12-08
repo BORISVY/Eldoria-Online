@@ -159,6 +159,20 @@
 - [ ] Painel futuro de gerenciamento de IA e campanhas integradas/IA somente
       via eventos propostos, permissão, validação do backend e auditoria.
 
+## Fase 12 — Missões determinísticas
+
+- [x] Catálogo seed idempotente ligado a locais/monstros/itens reais
+      (caçada, visita e entrega), com nível/local exigidos para aceitar.
+- [x] Estado por personagem (disponível/ativa/concluída/resgatada/abandonada)
+      e progresso só por eventos reais: vitória PvE por morte com recibo
+      anti-duplicação, chegada ao destino e inventário sincronizado.
+- [x] Resgate transacional único (moedas/XP/item, consumo da entrega) e
+      escrita direta revogada; rota `/quests` com link de navegação.
+- [x] Testes de regras de progresso/recompensa e `types.ts` até o SQL 0012
+      (`docs/missoes-deterministicas.md`).
+- [ ] Aplicar `docs/sql/0012_eldoria_quests.sql` e verificar caçada, visita,
+      entrega, abandono/reaceite e resgate único em produção.
+
 ## Próxima fase
 
 - [ ] Concluir verificações em produção das consolidações anteriores.
