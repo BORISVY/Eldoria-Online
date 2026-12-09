@@ -38,3 +38,65 @@ export interface AiProvider {
   readonly configured: boolean;
   generate(request: AiProviderRequest): Promise<string>;
 }
+
+// --- Geração para a sala unificada (mapa / história / inimigo) ---
+// Contratos estáveis consumidos pela UI. Somente booleanos/texto/imagem
+// rotulados pela origem; nunca chave, endpoint interno ou corpo bruto.
+
+export type AiSettingsStatus = {
+  aiEnabled: boolean;
+  nvidiaTextConfigured: boolean;
+  ollamaTextConfigured: boolean;
+  nvidiaImageConfigured: boolean;
+  ollamaImageConfigured: boolean;
+  playerKeyLinking: {
+    /** Sempre false nesta etapa: não há vault criptografado por jogador. */
+    available: false;
+    reason: string;
+  };
+};
+
+export type MapArtInput = {
+  locationName: string;
+  locationKind: string;
+  description?: string | undefined;
+  direction?: string | undefined;
+};
+
+export type MapArtResult =
+  | {
+      source: "nvidia" | "ollama";
+      isFallback: false;
+      /** JPEG/PNG em data URL, tamanho limitado no servidor. */
+      imageDataUrl: string;
+      seed: number;
+      prompt: string;
+      notice: string;
+    }
+  | {
+      source: "deterministic";
+      isFallback: true;
+      /** Seed estável para a UI desenhar o SVG estilizado do mapa. */
+      seed: number;
+      prompt: string;
+      notice: string;
+    };
+
+export type StoryHookInput = {
+  locationName: string;
+  direction?: string | undefined;
+};
+
+export type EnemyConceptInput = {
+  locationName: string;
+  level?: number | undefined;
+};
+
+/** Conceito/sugestão textual. Nunca altera estado nem mecânicas do jogo. */
+export type GenerationConcept = {
+  text: string;
+  source: AiSource;
+  providerLabel: string;
+  isFallback: boolean;
+  notice: string;
+};

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAiSettingsRouteImport } from './routes/_authenticated/ai-settings'
 import { Route as AuthenticatedCampaignsRouteImport } from './routes/_authenticated/campaigns'
 import { Route as AuthenticatedCharactersRouteImport } from './routes/_authenticated/characters'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
@@ -21,6 +22,7 @@ import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedEconomyRouteImport } from './routes/_authenticated/economy'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated/quests'
+import { Route as AuthenticatedRoomRouteImport } from './routes/_authenticated/room'
 import { Route as AuthenticatedWorldRouteImport } from './routes/_authenticated/world'
 import { Route as AuthenticatedCharacterIdRouteImport } from './routes/_authenticated/character.$id'
 import { Route as AuthenticatedCharactersNewRouteImport } from './routes/_authenticated/characters_.new'
@@ -43,6 +45,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAiSettingsRoute = AuthenticatedAiSettingsRouteImport.update({
+  id: '/ai-settings',
+  path: '/ai-settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCampaignsRoute = AuthenticatedCampaignsRouteImport.update({
   id: '/campaigns',
@@ -84,6 +91,11 @@ const AuthenticatedQuestsRoute = AuthenticatedQuestsRouteImport.update({
   path: '/quests',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRoomRoute = AuthenticatedRoomRouteImport.update({
+  id: '/room',
+  path: '/room',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWorldRoute = AuthenticatedWorldRouteImport.update({
   id: '/world',
   path: '/world',
@@ -106,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/ai-settings': typeof AuthenticatedAiSettingsRoute
   '/campaigns': typeof AuthenticatedCampaignsRoute
   '/characters': typeof AuthenticatedCharactersRoute
   '/chat': typeof AuthenticatedChatRoute
@@ -114,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/economy': typeof AuthenticatedEconomyRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/quests': typeof AuthenticatedQuestsRoute
+  '/room': typeof AuthenticatedRoomRoute
   '/world': typeof AuthenticatedWorldRoute
   '/character/$id': typeof AuthenticatedCharacterIdRoute
   '/characters/new': typeof AuthenticatedCharactersNewRoute
@@ -122,6 +136,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/ai-settings': typeof AuthenticatedAiSettingsRoute
   '/campaigns': typeof AuthenticatedCampaignsRoute
   '/characters': typeof AuthenticatedCharactersRoute
   '/chat': typeof AuthenticatedChatRoute
@@ -130,6 +145,7 @@ export interface FileRoutesByTo {
   '/economy': typeof AuthenticatedEconomyRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/quests': typeof AuthenticatedQuestsRoute
+  '/room': typeof AuthenticatedRoomRoute
   '/world': typeof AuthenticatedWorldRoute
   '/character/$id': typeof AuthenticatedCharacterIdRoute
   '/characters/new': typeof AuthenticatedCharactersNewRoute
@@ -140,6 +156,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/ai-settings': typeof AuthenticatedAiSettingsRoute
   '/_authenticated/campaigns': typeof AuthenticatedCampaignsRoute
   '/_authenticated/characters': typeof AuthenticatedCharactersRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
@@ -148,6 +165,7 @@ export interface FileRoutesById {
   '/_authenticated/economy': typeof AuthenticatedEconomyRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/quests': typeof AuthenticatedQuestsRoute
+  '/_authenticated/room': typeof AuthenticatedRoomRoute
   '/_authenticated/world': typeof AuthenticatedWorldRoute
   '/_authenticated/character/$id': typeof AuthenticatedCharacterIdRoute
   '/_authenticated/characters_/new': typeof AuthenticatedCharactersNewRoute
@@ -158,6 +176,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/ai-settings'
     | '/campaigns'
     | '/characters'
     | '/chat'
@@ -166,6 +185,7 @@ export interface FileRouteTypes {
     | '/economy'
     | '/profile'
     | '/quests'
+    | '/room'
     | '/world'
     | '/character/$id'
     | '/characters/new'
@@ -174,6 +194,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/ai-settings'
     | '/campaigns'
     | '/characters'
     | '/chat'
@@ -182,6 +203,7 @@ export interface FileRouteTypes {
     | '/economy'
     | '/profile'
     | '/quests'
+    | '/room'
     | '/world'
     | '/character/$id'
     | '/characters/new'
@@ -191,6 +213,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/ai-settings'
     | '/_authenticated/campaigns'
     | '/_authenticated/characters'
     | '/_authenticated/chat'
@@ -199,6 +222,7 @@ export interface FileRouteTypes {
     | '/_authenticated/economy'
     | '/_authenticated/profile'
     | '/_authenticated/quests'
+    | '/_authenticated/room'
     | '/_authenticated/world'
     | '/_authenticated/character/$id'
     | '/_authenticated/characters_/new'
@@ -240,6 +264,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/ai-settings': {
+      id: '/_authenticated/ai-settings'
+      path: '/ai-settings'
+      fullPath: '/ai-settings'
+      preLoaderRoute: typeof AuthenticatedAiSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/campaigns': {
       id: '/_authenticated/campaigns'
@@ -297,6 +328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/room': {
+      id: '/_authenticated/room'
+      path: '/room'
+      fullPath: '/room'
+      preLoaderRoute: typeof AuthenticatedRoomRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/world': {
       id: '/_authenticated/world'
       path: '/world'
@@ -322,6 +360,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAiSettingsRoute: typeof AuthenticatedAiSettingsRoute
   AuthenticatedCampaignsRoute: typeof AuthenticatedCampaignsRoute
   AuthenticatedCharactersRoute: typeof AuthenticatedCharactersRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
@@ -330,12 +369,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEconomyRoute: typeof AuthenticatedEconomyRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
+  AuthenticatedRoomRoute: typeof AuthenticatedRoomRoute
   AuthenticatedWorldRoute: typeof AuthenticatedWorldRoute
   AuthenticatedCharacterIdRoute: typeof AuthenticatedCharacterIdRoute
   AuthenticatedCharactersNewRoute: typeof AuthenticatedCharactersNewRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAiSettingsRoute: AuthenticatedAiSettingsRoute,
   AuthenticatedCampaignsRoute: AuthenticatedCampaignsRoute,
   AuthenticatedCharactersRoute: AuthenticatedCharactersRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
@@ -344,6 +385,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEconomyRoute: AuthenticatedEconomyRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,
+  AuthenticatedRoomRoute: AuthenticatedRoomRoute,
   AuthenticatedWorldRoute: AuthenticatedWorldRoute,
   AuthenticatedCharacterIdRoute: AuthenticatedCharacterIdRoute,
   AuthenticatedCharactersNewRoute: AuthenticatedCharactersNewRoute,

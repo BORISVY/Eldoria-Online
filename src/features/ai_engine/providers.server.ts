@@ -15,7 +15,7 @@ export class AiProviderError extends Error {
   }
 }
 
-async function fetchWithTimeout(
+export async function fetchWithTimeout(
   fetchImpl: FetchLike,
   url: string,
   init: RequestInit,
@@ -35,7 +35,7 @@ async function fetchWithTimeout(
   }
 }
 
-async function readJson(response: Response): Promise<unknown> {
+export async function readProviderJson(response: Response): Promise<unknown> {
   if (!response.ok) throw new AiProviderError("unavailable");
   try {
     return await response.json();
@@ -93,7 +93,7 @@ export function createNvidiaProvider(
         },
         config.timeoutMs,
       );
-      const payload = (await readJson(response)) as {
+      const payload = (await readProviderJson(response)) as {
         choices?: Array<{ message?: { content?: unknown } }>;
       };
       const text = textFromOpenAiContent(payload.choices?.[0]?.message?.content);
@@ -137,7 +137,7 @@ export function createOllamaProvider(
         },
         config.timeoutMs,
       );
-      const payload = (await readJson(response)) as {
+      const payload = (await readProviderJson(response)) as {
         message?: { content?: unknown };
       };
       const text = typeof payload.message?.content === "string" ? payload.message.content : "";

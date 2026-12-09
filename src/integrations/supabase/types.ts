@@ -371,6 +371,7 @@ export type Database = {
           acquired_at: string
           character_id: string
           equipped: boolean
+          equipped_slot: string | null
           id: string
           item_id: string
           quantity: number
@@ -380,6 +381,7 @@ export type Database = {
           acquired_at?: string
           character_id: string
           equipped?: boolean
+          equipped_slot?: string | null
           id?: string
           item_id: string
           quantity?: number
@@ -388,6 +390,7 @@ export type Database = {
           acquired_at?: string
           character_id?: string
           equipped?: boolean
+          equipped_slot?: string | null
           id?: string
           item_id?: string
           quantity?: number
@@ -544,6 +547,46 @@ export type Database = {
             columns: ["quest_id"]
             isOneToOne: false
             referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      character_room_positions: {
+        Row: {
+          character_id: string
+          location_id: string
+          updated_at: string
+          x: number
+          y: number
+        }
+        ComputedFields: never
+        Insert: {
+          character_id: string
+          location_id: string
+          updated_at?: string
+          x?: number
+          y?: number
+        }
+        Update: {
+          character_id?: string
+          location_id?: string
+          updated_at?: string
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "character_room_positions_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: true
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "character_room_positions_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
             referencedColumns: ["id"]
           },
         ]
@@ -1331,6 +1374,49 @@ export type Database = {
           },
         ]
       }
+      friendships: {
+        Row: {
+          addressee_character_id: string
+          created_at: string
+          id: string
+          requester_character_id: string
+          responded_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          addressee_character_id: string
+          created_at?: string
+          id?: string
+          requester_character_id: string
+          responded_at?: string | null
+          status?: string
+        }
+        Update: {
+          addressee_character_id?: string
+          created_at?: string
+          id?: string
+          requester_character_id?: string
+          responded_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_addressee_character_id_fkey"
+            columns: ["addressee_character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_requester_character_id_fkey"
+            columns: ["requester_character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       continents: {
         Row: {
           created_at: string
@@ -1369,10 +1455,137 @@ export type Database = {
         }
         Relationships: []
       }
+      guild_invites: {
+        Row: {
+          created_at: string
+          guild_id: string
+          id: string
+          invitee_character_id: string
+          inviter_character_id: string
+          responded_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          guild_id: string
+          id?: string
+          invitee_character_id: string
+          inviter_character_id: string
+          responded_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          guild_id?: string
+          id?: string
+          invitee_character_id?: string
+          inviter_character_id?: string
+          responded_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_invites_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_invites_invitee_character_id_fkey"
+            columns: ["invitee_character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_invites_inviter_character_id_fkey"
+            columns: ["inviter_character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_members: {
+        Row: {
+          character_id: string
+          guild_id: string
+          joined_at: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          character_id: string
+          guild_id: string
+          joined_at?: string
+          role?: string
+        }
+        Update: {
+          character_id?: string
+          guild_id?: string
+          joined_at?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_members_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: true
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_members_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guilds: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          leader_character_id: string
+          name: string
+          tag: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          leader_character_id: string
+          name: string
+          tag: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          leader_character_id?: string
+          name?: string
+          tag?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guilds_leader_character_id_fkey"
+            columns: ["leader_character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       items: {
         Row: {
           created_at: string
           description: string
+          equipment_slot: string | null
           id: string
           kind: string
           name: string
@@ -1383,6 +1596,7 @@ export type Database = {
         Insert: {
           created_at?: string
           description: string
+          equipment_slot?: string | null
           id: string
           kind: string
           name: string
@@ -1392,6 +1606,7 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string
+          equipment_slot?: string | null
           id?: string
           kind?: string
           name?: string
@@ -1801,6 +2016,98 @@ export type Database = {
           },
         ]
       }
+      trade_offer_items: {
+        Row: {
+          item_id: string
+          offer_id: string
+          quantity: number
+          side: string
+        }
+        ComputedFields: never
+        Insert: {
+          item_id: string
+          offer_id: string
+          quantity: number
+          side: string
+        }
+        Update: {
+          item_id?: string
+          offer_id?: string
+          quantity?: number
+          side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_offer_items_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_offer_items_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "trade_offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_offers: {
+        Row: {
+          created_at: string
+          expires_at: string
+          from_character_id: string
+          from_coins: number
+          id: string
+          message: string
+          resolved_at: string | null
+          status: string
+          to_character_id: string
+          to_coins: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          from_character_id: string
+          from_coins?: number
+          id?: string
+          message?: string
+          resolved_at?: string | null
+          status?: string
+          to_character_id: string
+          to_coins?: number
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          from_character_id?: string
+          from_coins?: number
+          id?: string
+          message?: string
+          resolved_at?: string | null
+          status?: string
+          to_character_id?: string
+          to_coins?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_offers_from_character_id_fkey"
+            columns: ["from_character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_offers_to_character_id_fkey"
+            columns: ["to_character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vendor_items: {
         Row: {
           created_at: string
@@ -1851,11 +2158,71 @@ export type Database = {
     Functions: {
       abandon_quest: {
         Args: { p_character_id: string; p_quest_id: string }
-        Returns: Json
+        Returns: {
+          abandoned_at: string | null
+          accept_block_reason: string | null
+          accepted_at: string | null
+          can_accept: boolean
+          claimed_at: string | null
+          completed_at: string | null
+          description: string
+          giver_name: string
+          id: string
+          objective_quantity: number
+          objective_type: string
+          progress: number
+          required_level: number
+          reward_coins: number
+          reward_item_id: string | null
+          reward_item_name: string | null
+          reward_item_quantity: number
+          reward_xp: number
+          sort_order: number
+          start_location_id: string
+          start_location_name: string | null
+          status: string
+          target_item_id: string | null
+          target_item_name: string | null
+          target_location_id: string | null
+          target_location_name: string | null
+          target_monster_id: string | null
+          target_monster_name: string | null
+          title: string
+        }
       }
       accept_quest: {
         Args: { p_character_id: string; p_quest_id: string }
-        Returns: Json
+        Returns: {
+          abandoned_at: string | null
+          accept_block_reason: string | null
+          accepted_at: string | null
+          can_accept: boolean
+          claimed_at: string | null
+          completed_at: string | null
+          description: string
+          giver_name: string
+          id: string
+          objective_quantity: number
+          objective_type: string
+          progress: number
+          required_level: number
+          reward_coins: number
+          reward_item_id: string | null
+          reward_item_name: string | null
+          reward_item_quantity: number
+          reward_xp: number
+          sort_order: number
+          start_location_id: string
+          start_location_name: string | null
+          status: string
+          target_item_id: string | null
+          target_item_name: string | null
+          target_location_id: string | null
+          target_location_name: string | null
+          target_monster_id: string | null
+          target_monster_name: string | null
+          title: string
+        }
       }
       add_coins: {
         Args: { p_amount: number; p_character_id: string }
@@ -1887,6 +2254,10 @@ export type Database = {
         Args: { p_campaign_id: string }
         Returns: boolean
       }
+      cancel_trade_offer: {
+        Args: { p_character_id: string; p_offer_id: string }
+        Returns: Json
+      }
       chat_channel_member_for_current_user: {
         Args: { p_channel_id: string }
         Returns: boolean
@@ -1911,7 +2282,47 @@ export type Database = {
       }
       claim_quest: {
         Args: { p_character_id: string; p_quest_id: string }
-        Returns: Json
+        Returns: {
+          quest: {
+            abandoned_at: string | null
+            accept_block_reason: string | null
+            accepted_at: string | null
+            can_accept: boolean
+            claimed_at: string | null
+            completed_at: string | null
+            description: string
+            giver_name: string
+            id: string
+            objective_quantity: number
+            objective_type: string
+            progress: number
+            required_level: number
+            reward_coins: number
+            reward_item_id: string | null
+            reward_item_name: string | null
+            reward_item_quantity: number
+            reward_xp: number
+            sort_order: number
+            start_location_id: string
+            start_location_name: string | null
+            status: string
+            target_item_id: string | null
+            target_item_name: string | null
+            target_location_id: string | null
+            target_location_name: string | null
+            target_monster_id: string | null
+            target_monster_name: string | null
+            title: string
+          }
+          reward: {
+            coins: number
+            item_id: string | null
+            item_name: string | null
+            item_quantity: number
+            levels_gained: number
+            xp: number
+          }
+        }
       }
       create_ai_session: {
         Args: { p_character_id: string; p_provider_id: string }
@@ -1940,7 +2351,49 @@ export type Database = {
           p_title: string
           p_visibility?: string
         }
-        Returns: Json
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
       }
       create_character: {
         Args: {
@@ -1967,6 +2420,26 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      create_guild: {
+        Args: {
+          p_character_id: string
+          p_description?: string
+          p_name: string
+          p_tag: string
+        }
+        Returns: Json
+      }
+      create_trade_offer: {
+        Args: {
+          p_from_character_id: string
+          p_from_coins?: number
+          p_items?: Json
+          p_message?: string
+          p_to_character_id: string
+          p_to_coins?: number
+        }
+        Returns: Json
       }
       eldoria_attribute_modifier: { Args: { p_value: number }; Returns: number }
       eldoria_class_attribute_growth: {
@@ -1999,9 +2472,21 @@ export type Database = {
         Args: { p_loser_level: number; p_winner_level: number }
         Returns: number
       }
+      eldoria_default_room_x: {
+        Args: { p_character_id: string }
+        Returns: number
+      }
+      eldoria_default_room_y: {
+        Args: { p_character_id: string }
+        Returns: number
+      }
       eldoria_grant_experience: {
         Args: { p_character_id: string; p_xp: number }
         Returns: number
+      }
+      eldoria_own_character: {
+        Args: { p_character_id: string }
+        Returns: boolean
       }
       eldoria_primary_attribute: {
         Args: {
@@ -2044,13 +2529,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      equip_item: {
+        Args: { p_character_id: string; p_item_id: string }
+        Returns: Json
+      }
       execute_combat_action: {
         Args: {
           p_action_type: string
           p_character_id: string
           p_combat_id: string
-          p_expected_version?: number
-          p_target_character_id: string
+          p_expected_version?: number | null
+          p_target_character_id: string | null
         }
         Returns: {
           action_type: string
@@ -2075,40 +2564,388 @@ export type Database = {
       }
       get_campaign: {
         Args: { p_campaign_id: string; p_character_id: string }
-        Returns: Json
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
       }
       get_character_progression: {
         Args: { p_character_id: string }
-        Returns: Json
+        Returns: {
+          attributes: {
+            charisma: number
+            constitution: number
+            dexterity: number
+            intelligence: number
+            strength: number
+            wisdom: number
+          }
+          character_id: string
+          experience: number
+          level: number
+          xp_for_current_level: number
+          xp_for_next_level: number | null
+        }
       }
       get_chat_messages: {
         Args: { p_channel_id: string; p_character_id: string; p_limit?: number }
+        Returns: {
+          channel_id: string
+          character_id: string
+          character_name: string
+          content: string
+          created_at: string
+          id: string
+        }[]
+      }
+      get_combat_lobby: { Args: { p_character_id: string }; Returns: {
+          active_combat_id: string | null
+          character: {
+            attributes: {
+              charisma: number
+              constitution: number
+              dexterity: number
+              intelligence: number
+              strength: number
+              wisdom: number
+            }
+            class_id: string
+            experience: number
+            id: string
+            level: number
+            location_id: string | null
+            location_name: string | null
+            name: string
+            xp_for_current_level: number
+            xp_for_next_level: number | null
+          }
+          monsters: {
+            coins_reward: number
+            description: string
+            id: string
+            level: number
+            max_hp: number
+            name: string
+            xp_reward: number
+          }[]
+          opponents: {
+            class_id: string
+            id: string
+            level: number
+            name: string
+          }[]
+        } }
+      get_combat_state: { Args: { p_combat_id: string }; Returns: {
+          actions: {
+            action_type: string
+            character_id: string | null
+            combat_id: string
+            created_at: string
+            damage: number
+            healed: number
+            id: string
+            participant_id: string | null
+            round_number: number | null
+            target_character_id: string | null
+            target_participant_id: string | null
+            turn_version: number | null
+          }[]
+          combat: {
+            combat_kind: string
+            current_round: number
+            current_turn_character_id: string | null
+            ended_at: string | null
+            id: string
+            location_id: string
+            monster_id: string | null
+            started_at: string
+            status: string
+            updated_at: string
+            version: number
+            winner_character_id: string | null
+            location_name: string | null
+          }
+          logs: {
+            combat_id: string
+            created_at: string
+            id: string
+            message: string
+          }[]
+          participants: {
+            character_id: string | null
+            character_name: string
+            charisma: number
+            class_id: string
+            coins_reward: number
+            combat_id: string
+            constitution: number
+            current_hp: number
+            dexterity: number
+            id: string
+            initiative: number
+            intelligence: number
+            is_alive: boolean
+            is_fled: boolean
+            joined_at: string
+            level: number
+            max_hp: number
+            monster_id: string | null
+            participant_kind: string
+            strength: number
+            turn_order: number
+            wisdom: number
+            xp_reward: number
+          }[]
+          reward: {
+            character_id: string
+            claimed: boolean
+            coins: number
+            combat_id: string
+            created_at: string
+            id: string
+            item_id: string | null
+          } | null
+          xp_award: {
+            character_id: string
+            combat_id: string
+            created_at: string
+            levels_gained: number
+            xp: number
+          } | null
+        } }
+      get_equipment: { Args: { p_character_id: string }; Returns: Json }
+      get_local_economy: { Args: { p_character_id: string }; Returns: Json }
+      get_quests: { Args: { p_character_id: string }; Returns: {
+          character: { id: string; level: number; name: string }
+          location: { id: string; name: string | null }
+          quests: {
+            abandoned_at: string | null
+            accept_block_reason: string | null
+            accepted_at: string | null
+            can_accept: boolean
+            claimed_at: string | null
+            completed_at: string | null
+            description: string
+            giver_name: string
+            id: string
+            objective_quantity: number
+            objective_type: string
+            progress: number
+            required_level: number
+            reward_coins: number
+            reward_item_id: string | null
+            reward_item_name: string | null
+            reward_item_quantity: number
+            reward_xp: number
+            sort_order: number
+            start_location_id: string
+            start_location_name: string | null
+            status: string
+            target_item_id: string | null
+            target_item_name: string | null
+            target_location_id: string | null
+            target_location_name: string | null
+            target_monster_id: string | null
+            target_monster_name: string | null
+            title: string
+          }[]
+        } }
+      get_room_state: {
+        Args: { p_character_id: string; p_limit?: number }
         Returns: Json
       }
-      get_combat_lobby: { Args: { p_character_id: string }; Returns: Json }
-      get_combat_state: { Args: { p_combat_id: string }; Returns: Json }
-      get_local_economy: { Args: { p_character_id: string }; Returns: Json }
-      get_quests: { Args: { p_character_id: string }; Returns: Json }
+      get_social_state: { Args: { p_character_id: string }; Returns: Json }
       invite_campaign_member: {
         Args: {
           p_campaign_id: string
           p_character_id: string
           p_master_character_id: string
         }
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
+      }
+      invite_to_guild: {
+        Args: { p_character_id: string; p_target_character_id: string }
         Returns: Json
       }
       is_combat_participant_owner: {
         Args: { p_combat_id: string }
         Returns: boolean
       }
+      is_guild_member_for_current_user: {
+        Args: { p_guild_id: string }
+        Returns: boolean
+      }
       join_local_chat: {
         Args: { p_character_id: string; p_limit?: number }
+        Returns: {
+          channel: {
+            id: string
+            location_id: string
+            name: string
+            type: "location"
+          }
+          character: {
+            class_id: string
+            id: string
+            level: number
+            name: string
+          }
+          location: {
+            id: string
+            name: string
+          }
+          messages: {
+            channel_id: string
+            character_id: string
+            character_name: string
+            content: string
+            created_at: string
+            id: string
+          }[]
+          present: {
+            character_id: string
+            character_name: string
+            class_id: string
+            is_self: boolean
+            last_seen_at: string | null
+            level: number
+            status: "idle" | "in_combat" | "offline" | "online"
+          }[]
+          server_time: string
+        }
+      }
+      kick_guild_member: {
+        Args: { p_character_id: string; p_target_character_id: string }
         Returns: Json
       }
       leave_campaign: {
         Args: { p_campaign_id: string; p_character_id: string }
-        Returns: Json
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
       }
+      leave_guild: { Args: { p_character_id: string }; Returns: Json }
       leave_local_chat: {
         Args: { p_character_id: string }
         Returns: {
@@ -2126,7 +2963,48 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      list_campaigns: { Args: { p_character_id: string }; Returns: Json }
+      list_campaigns: { Args: { p_character_id: string }; Returns: {
+          mine: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }[]
+          public_open: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }[]
+        } }
       move_character: {
         Args: { p_character_id: string; p_location_id: string }
         Returns: {
@@ -2142,15 +3020,61 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      move_room_token: {
+        Args: { p_character_id: string; p_x: number; p_y: number }
+        Returns: Json
+      }
       publish_campaign_event: {
         Args: {
           p_campaign_id: string
           p_character_id: string
           p_content: string
           p_event_type: string
-          p_title: string
+          p_title: string | null
         }
-        Returns: Json
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
       }
       purchase_from_vendor: {
         Args: {
@@ -2217,11 +3141,103 @@ export type Database = {
           p_character_id: string
           p_master_character_id: string
         }
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
+      }
+      remove_friendship: {
+        Args: { p_character_id: string; p_friendship_id: string }
+        Returns: Json
+      }
+      request_friendship: {
+        Args: { p_character_id: string; p_target_character_id: string }
         Returns: Json
       }
       request_join_campaign: {
         Args: { p_campaign_id: string; p_character_id: string }
-        Returns: Json
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
       }
       respond_campaign_invite: {
         Args: {
@@ -2229,6 +3245,64 @@ export type Database = {
           p_campaign_id: string
           p_character_id: string
         }
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
+      }
+      respond_friendship: {
+        Args: {
+          p_accept: boolean
+          p_character_id: string
+          p_friendship_id: string
+        }
+        Returns: Json
+      }
+      respond_guild_invite: {
+        Args: { p_accept: boolean; p_character_id: string; p_invite_id: string }
+        Returns: Json
+      }
+      respond_trade_offer: {
+        Args: { p_accept: boolean; p_character_id: string; p_offer_id: string }
         Returns: Json
       }
       review_campaign_member: {
@@ -2238,7 +3312,49 @@ export type Database = {
           p_character_id: string
           p_master_character_id: string
         }
-        Returns: Json
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
       }
       search_campaign_invite_candidates: {
         Args: {
@@ -2246,6 +3362,15 @@ export type Database = {
           p_master_character_id: string
           p_query: string
         }
+        Returns: {
+          character_id: string
+          character_name: string
+          class_id: string
+          level: number
+        }[]
+      }
+      search_characters: {
+        Args: { p_character_id: string; p_query: string }
         Returns: Json
       }
       send_chat_message: {
@@ -2254,7 +3379,14 @@ export type Database = {
           p_character_id: string
           p_content: string
         }
-        Returns: Json
+        Returns: {
+          channel_id: string
+          character_id: string
+          character_name: string
+          content: string
+          created_at: string
+          id: string
+        }
       }
       set_campaign_status: {
         Args: {
@@ -2262,12 +3394,62 @@ export type Database = {
           p_master_character_id: string
           p_status: string
         }
+        Returns: {
+          campaign: {
+            active_member_count: number
+            campaign_type: string
+            created_at: string
+            description: string
+            id: string
+            join_policy: string
+            master_character_id: string
+            master_name: string
+            max_players: number
+            my_role: string | null
+            my_status: string | null
+            pending_member_count: number
+            rules: Json
+            rules_version: number
+            status: string
+            title: string
+            updated_at: string
+            visibility: string
+          }
+          events: {
+            actor_character_id: string
+            actor_name: string
+            campaign_id: string
+            content: string
+            created_at: string
+            event_type: string
+            id: string
+            metadata: Json
+            sequence: number
+            title: string | null
+          }[]
+          members: {
+            character_id: string
+            character_name: string
+            class_id: string
+            joined_at: string | null
+            level: number
+            role: string
+            status: string
+          }[]
+        }
+      }
+      set_guild_member_role: {
+        Args: {
+          p_character_id: string
+          p_role: string
+          p_target_character_id: string
+        }
         Returns: Json
       }
       start_combat: {
         Args: {
           p_character_id: string
-          p_location_id: string
+          p_location_id: string | null
           p_opponent_character_id: string
         }
         Returns: {
@@ -2332,11 +3514,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      transfer_guild_leadership: {
+        Args: { p_character_id: string; p_new_leader_character_id: string }
+        Returns: Json
+      }
+      unequip_item: {
+        Args: { p_character_id: string; p_slot: string }
+        Returns: Json
+      }
       update_character_presence: {
         Args: {
           p_character_id: string
-          p_combat_id: string
-          p_location_id: string
+          p_combat_id: string | null
+          p_location_id: string | null
           p_status: string
         }
         Returns: {

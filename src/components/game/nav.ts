@@ -1,9 +1,11 @@
 import {
   BookOpen,
+  Castle,
   Coins,
   Map,
   MessagesSquare,
   ScrollText,
+  Sparkles,
   Swords,
   Terminal,
   Users,
@@ -21,6 +23,7 @@ export const NAV_GROUPS = [
   {
     label: "Mesa",
     items: [
+      { to: "/room", label: "Sala", icon: Castle },
       { to: "/world", label: "Mundo", icon: Map },
       { to: "/commands", label: "Comandos", icon: Terminal },
       { to: "/chat", label: "Chat", icon: MessagesSquare },
@@ -37,13 +40,16 @@ export const NAV_GROUPS = [
   },
   {
     label: "Histórias",
-    items: [{ to: "/campaigns", label: "Campanhas", icon: BookOpen }],
+    items: [
+      { to: "/campaigns", label: "Campanhas", icon: BookOpen },
+      { to: "/ai-settings", label: "IA", icon: Sparkles },
+    ],
   },
 ] as const;
 
 // Barra inferior mobile: as 5 ações mais usadas na mesa, sempre ao alcance do polegar.
 export const MOBILE_ITEMS = [
-  { to: "/world", label: "Mundo", icon: Map },
+  { to: "/room", label: "Sala", icon: Castle },
   { to: "/characters", label: "Ficha", icon: Users },
   { to: "/combat", label: "Combate", icon: Swords },
   { to: "/quests", label: "Missões", icon: ScrollText },

@@ -40,3 +40,23 @@
 A engine não contrata créditos, não ativa assinatura e não faz fallback pago.
 Se a cota gratuita acabar ou o provedor falhar, o jogo degrada para o segundo
 provedor gratuito configurado ou para o fallback determinístico local.
+
+## Geração (mapa/história/inimigo) e chave do jogador
+
+- As server functions de geração (`generation.functions.ts`) exigem
+  autenticação, validam entradas com zod (limites curtos de nome/descrição;
+  nenhum campo de chave é aceito), aplicam o rate limit existente por
+  usuário e reusam timeout/abort dos provedores.
+- **Chave de jogador nunca é coletada.** Sem vault criptografado por
+  jogador, `playerKeyLinking.available` é sempre `false` com explicação
+  honesta; nenhum campo de UI deve pedir chave, e chave nunca vai para
+  cliente/`localStorage`/banco em texto puro. Veja
+  `docs/AI_PLAYER_KEYS.md`.
+- Imagem retornada é validada no servidor (base64, assinatura JPEG/PNG e
+  teto de tamanho) antes de virar `imageDataUrl`; resposta inválida, grande
+  demais, erro, timeout ou cota esgotada degradam para o fallback
+  determinístico rotulado, sem vazar chave, endpoint ou corpo bruto.
+- `getAiSettingsStatus` expõe somente booleanos de configuração e o motivo
+  do vínculo desativado — nunca chave, modelo ou endpoint interno.
+- Gancho de história e conceito de inimigo são só sugestão textual: não
+  criam inimigo, missão, recompensa ou qualquer estado/mecânica no jogo.

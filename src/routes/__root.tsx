@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { AuthProvider } from "@/features/authentication/auth-context";
+import { MusicPlayer } from "@/components/game/music-player";
 import { Button } from "@/components/ui/button";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -21,9 +22,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Essa página não existe ou foi movida.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">Essa página não existe ou foi movida.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -50,9 +49,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           Não foi possível abrir esta página
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Tente novamente ou volte ao início.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">Tente novamente ou volte ao início.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button
             onClick={() => {
@@ -87,13 +84,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Eldoria — personagens e histórias na era após A Ruptura." },
       { name: "author", content: "Eldoria" },
       { property: "og:title", content: "Eldoria" },
-      { property: "og:description", content: "Eldoria — personagens e histórias na era após A Ruptura." },
+      {
+        property: "og:description",
+        content: "Eldoria — personagens e histórias na era após A Ruptura.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      
     ],
     links: [
-      {rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap"},
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -126,8 +128,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <AuthProvider><Outlet /></AuthProvider> breaks all child routes. */}
-      <AuthProvider><Outlet /></AuthProvider>
+      {/* Required: nested routes render here. Removing <AuthProvider><Outlet /><MusicPlayer className="music-dock" /></AuthProvider> breaks all child routes. */}
+      <AuthProvider>
+        <Outlet />
+        <MusicPlayer className="music-dock" />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

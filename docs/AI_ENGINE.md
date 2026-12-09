@@ -52,3 +52,29 @@ prioridade, endpoint, modelo, limites, disponibilidade, latência, consumo e
 teste real de conexão — sem revelar credenciais salvas. Até lá, a configuração
 é por variáveis de ambiente do host e o teste é manual pelo fluxo de sugestão,
 observando o rótulo honesto do provedor/fallback na UI.
+
+## Geração da sala unificada (mapa / história / inimigo)
+
+Contratos server-only em `src/features/ai_engine/generation.functions.ts`
+(autenticados com `requireSupabaseAuth`, rate limit por usuário) e lógica em
+`generation.server.ts`:
+
+- `getAiSettingsStatus()` → `{ ok: true, status: { aiEnabled,
+nvidiaTextConfigured, ollamaTextConfigured, nvidiaImageConfigured,
+ollamaImageConfigured, playerKeyLinking: { available: false, reason } } }`.
+  Somente booleanos; nunca chave, modelo ou endpoint interno.
+- `generateMapArt({ locationName, locationKind, description?, direction? })`
+  → imagem NVIDIA NIM se configurada (`source: "nvidia"`, `imageDataUrl`
+  JPEG com tamanho limitado), imagem Ollama se `OLLAMA_IMAGE_MODEL` estiver
+  configurado e o endpoint suportar, ou fallback determinístico
+  (`source: "deterministic"`, `isFallback: true`, `seed` estável + `prompt`)
+  para a UI desenhar o SVG estilizado. A origem é sempre rotulada no
+  `notice`.
+- `generateStoryHook({ locationName, direction? })` e
+  `generateEnemyConcept({ locationName, level? })` → texto via provedores
+  existentes ou fallback determinístico. É **só conceito/sugestão**: nunca
+  altera estado, mecânicas, atributos, recompensas ou o mundo oficial.
+
+Chave pessoal de jogador **não** é coletada nesta etapa (sem vault
+criptografado por jogador): veja `docs/AI_PLAYER_KEYS.md`. A geração usa
+somente secrets do host configurados pelo administrador.

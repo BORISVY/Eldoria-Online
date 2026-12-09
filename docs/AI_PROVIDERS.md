@@ -47,3 +47,34 @@ fallback determinístico local, rotulado como tal.
 No Supabase, secrets de Edge Functions só são necessários se uma função futura
 rodar lá; a implementação atual roda nas server functions do app e lê o
 ambiente do host do backend.
+
+## Imagem do mapa
+
+- **NVIDIA NIM (imagem):** `POST
+{NVIDIA_NIM_IMAGE_BASE_URL}/{publisher}/{model}` (padrão
+  `https://ai.api.nvidia.com/v1/genai`), corpo
+  `{prompt, width, height, samples, steps, seed}`, resposta
+  `artifacts[].base64` (JPEG). Variáveis: `NVIDIA_NIM_API_KEY` (secret, a
+  mesma do texto), `NVIDIA_NIM_IMAGE_MODEL` obrigatoriamente no formato
+  `publisher/model` (ex.: `black-forest-labs/flux.1-schnell`; formato
+  inválido = não configurado) e `NVIDIA_NIM_IMAGE_BASE_URL` opcional.
+  Fontes oficiais:
+  <https://docs.api.nvidia.com/nim/reference/black-forest-labs-flux_1-schnell-infer>
+  e
+  <https://docs.nvidia.com/nim/visual-genai/latest/api/openai-image-generation.html>.
+- **Ollama (imagem):** opcional via `OLLAMA_IMAGE_MODEL`, somente se a
+  instância/modelo do administrador suportar geração de imagem. Se o
+  endpoint não suportar ou responder em formato inesperado, o resultado é o
+  fallback determinístico honesto — nunca uma imagem fingida.
+- Sem provedor de imagem configurado/respondendo, `generateMapArt` retorna
+  `source: "deterministic"` com `seed` estável para a UI desenhar o SVG
+  estilizado do mapa.
+- História e inimigo usam os provedores de texto acima, na mesma ordem, com
+  o mesmo fallback determinístico.
+
+## Chave do jogador
+
+Nenhuma chave pessoal é coletada, pedida ou armazenada (cliente,
+`localStorage` ou banco). Tutorial para gerar a chave NVIDIA e explicação do
+vínculo desativado: `docs/AI_PLAYER_KEYS.md` (fonte oficial:
+<https://docs.api.nvidia.com/nim/docs/authentication>).

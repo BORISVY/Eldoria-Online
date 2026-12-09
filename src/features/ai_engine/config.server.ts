@@ -14,11 +14,16 @@ export type AiEngineConfig = {
     apiKey: string;
     baseUrl: string;
     model: string;
+    /** Modelo de imagem no formato `publisher/model`; "" se ausente/inválido. */
+    imageModel: string;
+    imageBaseUrl: string;
   };
   ollama: {
     apiKey: string;
     baseUrl: string;
     model: string;
+    /** Modelo de imagem opcional; "" desativa imagem via Ollama. */
+    imageModel: string;
   };
 };
 
@@ -65,6 +70,35 @@ export function normalizeProviderBaseUrl(raw: string, fallback: string): string 
   }
 }
 
+/**
+ * Valida um modelo de imagem NVIDIA NIM no formato exato `publisher/model`
+ * (ex.: `black-forest-labs/flux.1-schnell`), pois ele vira segmento de URL
+ * em `POST {base}/{publisher}/{model}`. Qualquer outra forma (sem barra,
+ * barras extras, espaços, `..`, query) é rejeitada e tratada como
+ * "não configurado" — nunca é interpolada na URL.
+ */
+export function parseNvidiaImageModel(value: string | undefined): string {
+  const candidate = clean(value);
+  if (candidate.length > 120) return "";
+  const segment = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+  const parts = candidate.split("/");
+  if (parts.length !== 2) return "";
+  if (!parts.every((part) => segment.test(part) && !part.includes(".."))) return "";
+  return candidate;
+}
+
+export function isValidNvidiaImageModel(value: string | undefined): boolean {
+  return parseNvidiaImageModel(value) !== "";
+}
+
+/** Nome de modelo Ollama simples (sem espaços/URL); "" se ausente/inválido. */
+export function parseOllamaImageModel(value: string | undefined): string {
+  const candidate = clean(value);
+  if (candidate.length > 120) return "";
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:/-]*$/.test(candidate) || candidate.includes("..")) return "";
+  return candidate;
+}
+
 export function loadAiEngineConfig(env: Env = process.env): AiEngineConfig {
   const primary = parseProvider(env["ELDORIA_AI_PRIMARY_PROVIDER"], "nvidia");
   const secondary = parseProvider(env["ELDORIA_AI_SECONDARY_PROVIDER"], "ollama");
@@ -94,6 +128,11 @@ export function loadAiEngineConfig(env: Env = process.env): AiEngineConfig {
         "https://integrate.api.nvidia.com/v1",
       ),
       model: clean(env["NVIDIA_NIM_MODEL"]),
+      imageModel: parseNvidiaImageModel(env["NVIDIA_NIM_IMAGE_MODEL"]),
+      imageBaseUrl: normalizeProviderBaseUrl(
+        clean(env["NVIDIA_NIM_IMAGE_BASE_URL"]),
+        "https://ai.api.nvidia.com/v1/genai",
+      ),
     },
     ollama: {
       // Opcional: Ollama local normalmente não exige chave. Só use em
@@ -101,6 +140,7 @@ export function loadAiEngineConfig(env: Env = process.env): AiEngineConfig {
       apiKey: clean(env["OLLAMA_API_KEY"]),
       baseUrl: normalizeProviderBaseUrl(clean(env["OLLAMA_BASE_URL"]), "http://localhost:11434"),
       model: clean(env["OLLAMA_MODEL"]),
+      imageModel: parseOllamaImageModel(env["OLLAMA_IMAGE_MODEL"]),
     },
   };
 }

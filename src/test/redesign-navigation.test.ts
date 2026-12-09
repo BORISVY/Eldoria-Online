@@ -10,6 +10,7 @@ describe("redesign: navegação da mesa", () => {
   it("agrupa todas as rotas reais sem duplicar destinos", () => {
     const destinations = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.to));
     expect(destinations).toEqual([
+      "/room",
       "/world",
       "/commands",
       "/chat",
@@ -18,6 +19,7 @@ describe("redesign: navegação da mesa", () => {
       "/quests",
       "/economy",
       "/campaigns",
+      "/ai-settings",
     ]);
     expect(new Set(destinations).size).toBe(destinations.length);
   });
