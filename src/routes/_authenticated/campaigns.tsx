@@ -7,6 +7,7 @@ import { GameHeader, Scene, Footer } from "@/components/game/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { charactersQuery } from "@/features/characters/queries";
+import { pickInitialCharacterId, validateCharacterSearch } from "@/features/characters/search";
 import { classInfo } from "@/features/characters/schema";
 import type { CampaignDetailResult } from "@/features/campaigns/campaigns.functions";
 import {
@@ -29,6 +30,7 @@ import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
 
 export const Route = createFileRoute("/_authenticated/campaigns")({
+  validateSearch: validateCharacterSearch,
   loader: ({ context }) => context.queryClient.ensureQueryData(charactersQuery),
   head: () =>
     pageHead(
@@ -70,7 +72,10 @@ function Campaigns() {
   const inviteMember = useServerFn(inviteCampaignMember);
   const suggestNarration = useServerFn(suggestCampaignNarration);
 
-  const [characterId, setCharacterId] = useState<string | null>(data.characters[0]?.id ?? null);
+  const search = Route.useSearch();
+  const [characterId, setCharacterId] = useState<string | null>(() =>
+    pickInitialCharacterId(data.characters, search.character),
+  );
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -398,7 +403,7 @@ function Campaigns() {
         <section className="content-wrap">
           <div className="section-heading">
             <div>
-              <span className="section-label">Campaign Engine · Mestre humano</span>
+              <span className="section-label">Histórias com mestre humano</span>
               <h2>Campanhas independentes</h2>
               <p>
                 Cenas e ações ficam registradas em uma linha do tempo auditável. Nada aqui muda

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { GameHeader, Scene, Footer } from "@/components/game/shell";
 import { Button } from "@/components/ui/button";
 import { charactersQuery } from "@/features/characters/queries";
+import { pickInitialCharacterId, validateCharacterSearch } from "@/features/characters/search";
 import { walletQuery, inventoryQuery, transactionsQuery } from "@/features/economy/queries";
 import { WalletPanel } from "@/components/game/wallet-panel";
 import { InventoryPanel } from "@/components/game/inventory-panel";
@@ -14,6 +15,7 @@ import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
 
 export const Route = createFileRoute("/_authenticated/economy")({
+  validateSearch: validateCharacterSearch,
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(charactersQuery)]),
   head: () =>
     pageHead(
@@ -63,8 +65,9 @@ function EconomyContent({
 
 function Economy() {
   const characters = useSuspenseQuery(charactersQuery);
-  const [characterId, setCharacterId] = useState<string | null>(
-    characters.data.characters[0]?.id ?? null,
+  const search = Route.useSearch();
+  const [characterId, setCharacterId] = useState<string | null>(() =>
+    pickInitialCharacterId(characters.data.characters, search.character),
   );
 
   const character = characters.data.characters.find((c) => c.id === characterId);
@@ -83,7 +86,7 @@ function Economy() {
         <section className="content-wrap">
           <div className="section-heading">
             <div>
-              <span className="section-label">World Engine · Fases 05 e 07</span>
+              <span className="section-label">Moedas, itens e loja do local</span>
               <h2>Seu patrimônio</h2>
               <p>Loja do local atual, recompensas de combate, moedas, itens e transferências.</p>
             </div>

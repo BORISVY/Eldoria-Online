@@ -6,6 +6,7 @@ import { ScrollText } from "lucide-react";
 import { GameHeader, Scene, Footer } from "@/components/game/shell";
 import { Button } from "@/components/ui/button";
 import { charactersQuery } from "@/features/characters/queries";
+import { pickInitialCharacterId, validateCharacterSearch } from "@/features/characters/search";
 import type { QuestView } from "@/features/quests/database";
 import { questsQuery } from "@/features/quests/queries";
 import { abandonQuest, acceptQuest, claimQuest } from "@/features/quests/quests.functions";
@@ -19,6 +20,7 @@ import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
 
 export const Route = createFileRoute("/_authenticated/quests")({
+  validateSearch: validateCharacterSearch,
   loader: ({ context }) => context.queryClient.ensureQueryData(charactersQuery),
   head: () =>
     pageHead(
@@ -121,7 +123,10 @@ function Quests() {
   const accept = useServerFn(acceptQuest);
   const abandon = useServerFn(abandonQuest);
   const claim = useServerFn(claimQuest);
-  const [characterId, setCharacterId] = useState<string | null>(data.characters[0]?.id ?? null);
+  const search = Route.useSearch();
+  const [characterId, setCharacterId] = useState<string | null>(() =>
+    pickInitialCharacterId(data.characters, search.character),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -191,7 +196,7 @@ function Quests() {
         <section className="content-wrap">
           <div className="section-heading">
             <div>
-              <span className="section-label">World Engine · Missões</span>
+              <span className="section-label">Objetivos e recompensas</span>
               <h2>Quadro de missões</h2>
               <p>
                 {list

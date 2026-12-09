@@ -1,13 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Coins,
+  Map,
+  MessagesSquare,
+  ScrollText,
+  Swords,
+  Terminal,
+} from "lucide-react";
 import { charactersQuery } from "@/features/characters/queries";
 import { GameHeader, Scene, Footer } from "@/components/game/shell";
 import { portraits, sceneUrl } from "@/components/game/art";
 import { Button } from "@/components/ui/button";
 import { classInfo } from "@/features/characters/schema";
 import { pageHead } from "@/lib/metadata";
-import { attributeLabels, xpForNextLevel, type Attributes } from "@/features/progression/rules";
+import {
+  attributeLabels,
+  attributeModifier,
+  xpForNextLevel,
+  xpRequiredForLevel,
+  type Attributes,
+} from "@/features/progression/rules";
 
 export const Route = createFileRoute("/_authenticated/character/$id")({
   loader: ({ context }) => context.queryClient.ensureQueryData(charactersQuery),
@@ -20,19 +35,48 @@ export const Route = createFileRoute("/_authenticated/character/$id")({
   component: Sheet,
 });
 
+/*
+ * Ficha como centro da mesa (padrão D&D Beyond): identidade e vitais no topo,
+ * atributos com modificador, XP visível e ações rápidas que abrem cada sistema
+ * já neste personagem (?character=), sem caça ao tesouro entre telas.
+ */
 function Sheet() {
   const { id } = Route.useParams();
   const { data } = useSuspenseQuery(charactersQuery);
   const character = data.characters.find((entry) => entry.id === id);
   const attributes = data.attributes.find((entry) => entry.character_id === id);
   const nextLevelXp = character ? xpForNextLevel(character.level) : null;
+  const xpProgress =
+    character && attributes && nextLevelXp !== null
+      ? Math.max(
+          0,
+          Math.min(
+            100,
+            ((attributes.experience - xpRequiredForLevel(character.level)) /
+              Math.max(1, nextLevelXp - xpRequiredForLevel(character.level))) *
+              100,
+          ),
+        )
+      : null;
+
+  const quickActions = character
+    ? [
+        { to: "/world", label: "Explorar o mundo", hint: "Mapa e viagens", icon: Map },
+        { to: "/combat", label: "Combate", hint: "PvP e monstros", icon: Swords },
+        { to: "/quests", label: "Missões", hint: "Objetivos e recompensas", icon: ScrollText },
+        { to: "/economy", label: "Economia", hint: "Moedas, itens e loja", icon: Coins },
+        { to: "/chat", label: "Chat local", hint: "Quem está no local", icon: MessagesSquare },
+        { to: "/commands", label: "Comandos", hint: "Jogar por texto", icon: Terminal },
+        { to: "/campaigns", label: "Campanhas", hint: "Histórias com mestre", icon: BookOpen },
+      ]
+    : [];
 
   return (
     <>
       <GameHeader />
       <main>
         <Scene compact>
-          <div className="eyebrow">Seu legado em Eldoria</div>
+          <div className="eyebrow">Ficha do personagem</div>
           <h1>{character?.name ?? "Personagem não encontrado"}</h1>
           {character && (
             <p>
@@ -50,52 +94,90 @@ function Sheet() {
           </Button>
           {character ? (
             <div className="character-sheet">
-              <img src={portraits[character.appearance]} alt={character.name} />
-              <div>
-                <span className="section-label">Identidade</span>
-                <h2 className="text-3xl mt-2 mb-7">{character.name}</h2>
-                <dl className="grid grid-cols-3 gap-6 border-y border-border py-6 text-sm">
+              <div className="sheet-portrait">
+                <img src={portraits[character.appearance]} alt={character.name} />
+                <dl className="sheet-vitals">
                   <div>
-                    <dt className="text-muted-foreground mb-2">Raça</dt>
-                    <dd>{character.race}</dd>
+                    <dt>Nível</dt>
+                    <dd>{character.level}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground mb-2">Classe</dt>
+                    <dt>Classe</dt>
                     <dd>{classInfo.find((entry) => entry.id === character.class_id)?.name}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground mb-2">Nível</dt>
-                    <dd>{character.level}</dd>
+                    <dt>Raça</dt>
+                    <dd>{character.race}</dd>
                   </div>
                 </dl>
+              </div>
+              <div className="sheet-main">
+                <nav className="quick-actions" aria-label={`Ações de ${character.name}`}>
+                  {quickActions.map((action) => {
+                    const Icon = action.icon;
+                    return (
+                      <Link
+                        key={action.to}
+                        to={action.to}
+                        search={{ character: character.id }}
+                        className="quick-action"
+                      >
+                        <Icon aria-hidden="true" />
+                        <span>
+                          <strong>{action.label}</strong>
+                          <small>{action.hint}</small>
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </nav>
 
-                <h3 className="text-xl mt-7 mb-3">Atributos e progressão</h3>
+                <h2 className="sheet-heading">Atributos e progressão</h2>
                 {attributes ? (
                   <>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      XP {attributes.experience}
-                      {nextLevelXp === null
-                        ? " · nível máximo"
-                        : ` / ${nextLevelXp} para o nível ${character.level + 1}`}
-                    </p>
-                    <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
-                      {(Object.keys(attributeLabels) as Array<keyof Attributes>).map((key) => (
-                        <div key={key} className="border border-border rounded p-3">
-                          <dt className="text-muted-foreground">{attributeLabels[key]}</dt>
-                          <dd className="text-lg font-semibold">{attributes[key]}</dd>
-                        </div>
-                      ))}
+                    <div className="xp-block">
+                      <div className="xp-labels">
+                        <span>XP {attributes.experience}</span>
+                        <span>
+                          {nextLevelXp === null
+                            ? "Nível máximo"
+                            : `${nextLevelXp} para o nível ${character.level + 1}`}
+                        </span>
+                      </div>
+                      <div
+                        className="xp-bar"
+                        role="progressbar"
+                        aria-label="Progresso de experiência"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(xpProgress ?? 100)}
+                      >
+                        <div className="xp-bar-fill" style={{ width: `${xpProgress ?? 100}%` }} />
+                      </div>
+                    </div>
+                    <dl className="attribute-grid">
+                      {(Object.keys(attributeLabels) as Array<keyof Attributes>).map((key) => {
+                        const modifier = attributeModifier(attributes[key]);
+                        return (
+                          <div key={key} className="attribute-tile">
+                            <dt>{attributeLabels[key]}</dt>
+                            <dd>
+                              {attributes[key]}
+                              <small>{modifier >= 0 ? `+${modifier}` : modifier}</small>
+                            </dd>
+                          </div>
+                        );
+                      })}
                     </dl>
                   </>
                 ) : (
                   <p className="form-status">
-                    Atributos ainda não aplicados no banco. Aplique o SQL 0010 para inicializar a
-                    progressão deste personagem.
+                    Atributos ainda não inicializados para este personagem.
                   </p>
                 )}
 
-                <h3 className="text-xl mt-7 mb-3">Sua história</h3>
-                <p className="text-sm text-muted-foreground leading-7 whitespace-pre-wrap break-words">
+                <h2 className="sheet-heading">Sua história</h2>
+                <p className="sheet-history">
                   {character.history || "Um passado ainda envolto em mistério."}
                 </p>
               </div>

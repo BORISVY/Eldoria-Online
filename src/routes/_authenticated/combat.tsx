@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { GameHeader, Scene, Footer } from "@/components/game/shell";
 import { Button } from "@/components/ui/button";
 import { charactersQuery } from "@/features/characters/queries";
+import { pickInitialCharacterId, validateCharacterSearch } from "@/features/characters/search";
 import { classInfo } from "@/features/characters/schema";
 import { CombatPanel } from "@/components/game/combat-panel";
 import { startCombat, startMonsterCombat } from "@/features/combat/combat.functions";
@@ -14,6 +15,7 @@ import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
 
 export const Route = createFileRoute("/_authenticated/combat")({
+  validateSearch: validateCharacterSearch,
   loader: ({ context }) => context.queryClient.ensureQueryData(charactersQuery),
   head: () =>
     pageHead(
@@ -33,7 +35,10 @@ function Combat() {
   const queryClient = useQueryClient();
   const start = useServerFn(startCombat);
   const startMonster = useServerFn(startMonsterCombat);
-  const [characterId, setCharacterId] = useState<string | null>(data.characters[0]?.id ?? null);
+  const search = Route.useSearch();
+  const [characterId, setCharacterId] = useState<string | null>(() =>
+    pickInitialCharacterId(data.characters, search.character),
+  );
   const [combatId, setCombatId] = useState<string | null>(null);
   const [startingOpponentId, setStartingOpponentId] = useState<string | null>(null);
   const [startingMonsterId, setStartingMonsterId] = useState<string | null>(null);

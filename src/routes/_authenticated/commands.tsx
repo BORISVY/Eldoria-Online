@@ -4,12 +4,14 @@ import { useState } from "react";
 import { GameHeader, Scene, Footer } from "@/components/game/shell";
 import { Button } from "@/components/ui/button";
 import { charactersQuery } from "@/features/characters/queries";
+import { pickInitialCharacterId, validateCharacterSearch } from "@/features/characters/search";
 import { worldQuery } from "@/features/world/queries";
 import { CommandPanel } from "@/components/game/command-panel";
 import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
 
 export const Route = createFileRoute("/_authenticated/commands")({
+  validateSearch: validateCharacterSearch,
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(charactersQuery),
@@ -27,8 +29,9 @@ export const Route = createFileRoute("/_authenticated/commands")({
 function Commands() {
   const characters = useSuspenseQuery(charactersQuery);
   const world = useSuspenseQuery(worldQuery);
-  const [characterId, setCharacterId] = useState<string | null>(
-    characters.data.characters[0]?.id ?? null,
+  const search = Route.useSearch();
+  const [characterId, setCharacterId] = useState<string | null>(() =>
+    pickInitialCharacterId(characters.data.characters, search.character),
   );
 
   const character = characters.data.characters.find((c) => c.id === characterId);
@@ -47,7 +50,7 @@ function Commands() {
         <section className="content-wrap">
           <div className="section-heading">
             <div>
-              <span className="section-label">World Engine · Fase 04</span>
+              <span className="section-label">A mesa por palavras</span>
               <h2>Seu legado por palavras</h2>
               <p>Viaje, examine e consulte seu status usando comandos em português.</p>
             </div>

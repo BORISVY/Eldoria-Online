@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { GameHeader, Scene, Footer } from "@/components/game/shell";
 import { Button } from "@/components/ui/button";
 import { charactersQuery } from "@/features/characters/queries";
+import { pickInitialCharacterId, validateCharacterSearch } from "@/features/characters/search";
 import { ChatPanel } from "@/components/game/chat-panel";
 import { PresenceStatus } from "@/components/game/presence-status";
 import { leaveLocalChat } from "@/features/presence/presence.functions";
@@ -14,6 +15,7 @@ import { pageHead } from "@/lib/metadata";
 import { sceneUrl } from "@/components/game/art";
 
 export const Route = createFileRoute("/_authenticated/chat")({
+  validateSearch: validateCharacterSearch,
   loader: ({ context }) => context.queryClient.ensureQueryData(charactersQuery),
   head: () =>
     pageHead(
@@ -30,7 +32,10 @@ function Chat() {
   const leave = useServerFn(leaveLocalChat);
   const leaveRef = useRef(leave);
   leaveRef.current = leave;
-  const [characterId, setCharacterId] = useState<string | null>(data.characters[0]?.id ?? null);
+  const search = Route.useSearch();
+  const [characterId, setCharacterId] = useState<string | null>(() =>
+    pickInitialCharacterId(data.characters, search.character),
+  );
   const [realtimeConnected, setRealtimeConnected] = useState(false);
 
   const chatQuery = useQuery({
@@ -112,7 +117,7 @@ function Chat() {
         <section className="content-wrap">
           <div className="section-heading">
             <div>
-              <span className="section-label">World Engine · Presença</span>
+              <span className="section-label">Quem está aqui</span>
               <h2>Canal da localização</h2>
               <p>O canal segue a posição real do personagem no mundo.</p>
             </div>

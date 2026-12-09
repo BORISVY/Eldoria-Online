@@ -148,7 +148,7 @@ function World() {
             <>
               <div className="section-heading">
                 <div>
-                  <span className="section-label">World Engine · Fase 02</span>
+                  <span className="section-label">Mapa e viagens</span>
                   <h2>Mapa de Valtherion</h2>
                   <p>
                     {data.locations.length} locais, {data.connections.length} caminhos e{" "}
